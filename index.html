@@ -1,0 +1,2288 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giáng sinh • Bộ sưu tập hình nền động</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0b111d;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #scene {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    /* Keep the controls above the Windows taskbar. */
+    .control-dock {
+      position: fixed;
+      right: max(8px, env(safe-area-inset-right));
+      bottom: max(8px, env(safe-area-inset-bottom));
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px;
+      border-radius: 999px;
+      background: rgba(12, 24, 40, 0.72);
+      backdrop-filter: blur(16px) saturate(150%);
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      box-shadow:
+        0 10px 30px rgba(10, 20, 38, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: background 0.6s ease, border-color 0.6s ease, box-shadow 0.6s ease;
+    }
+
+    body.is-night .control-dock {
+      background: rgba(15, 23, 42, 0.48);
+      border-color: rgba(255, 214, 150, 0.28);
+      box-shadow:
+        0 12px 34px rgba(0, 0, 0, 0.5),
+        0 0 22px rgba(255, 166, 77, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .toggle-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 68px;
+      height: 32px;
+      padding: 4px;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      outline: none;
+      background: linear-gradient(135deg, rgba(148, 163, 184, 0.65), rgba(100, 116, 139, 0.72));
+      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.28);
+      transition: background 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+    }
+
+    .toggle-btn.on {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      box-shadow:
+        inset 0 2px 5px rgba(124, 45, 18, 0.35),
+        0 0 16px rgba(245, 158, 11, 0.55);
+    }
+
+    .toggle-label {
+      position: absolute;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .toggle-label.off {
+      right: 9px;
+      opacity: 1;
+    }
+
+    .toggle-label.on {
+      left: 10px;
+      opacity: 0;
+    }
+
+    .toggle-btn.on .toggle-label.off {
+      opacity: 0;
+    }
+
+    .toggle-btn.on .toggle-label.on {
+      opacity: 1;
+    }
+
+    .toggle-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #ffffff, #e2e8f0);
+      box-shadow:
+        0 2px 6px rgba(0, 0, 0, 0.32),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.12);
+      transform: translateX(0);
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.42s ease;
+    }
+
+    .toggle-btn.on .toggle-thumb {
+      transform: translateX(36px);
+      background: radial-gradient(circle at 32% 30%, #fffbeb, #fde68a);
+      box-shadow:
+        0 2px 8px rgba(0, 0, 0, 0.4),
+        0 0 10px rgba(254, 243, 199, 0.8);
+    }
+
+    .control-dock button:focus-visible {
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.65);
+    }
+    .action {
+      display: inline-flex; align-items:center; justify-content:center;
+      height:32px; gap:6px; padding:0 12px; border-radius:999px;
+      border:1px solid #ffffff29; color:white; background:#ffffff16;
+      white-space:nowrap; font:600 13px 'Segoe UI',sans-serif; cursor:pointer;
+    }
+    .action:hover, .action:active {background:#ffffff36}
+    #quit:hover {background:#982f36}
+    .action svg {width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    #counter {font-size:11px;color:#ffdfaa;font-variant-numeric:tabular-nums}
+    #notice {position:absolute;bottom:calc(100% + 9px);right:0;max-width:calc(100vw - 16px);
+      white-space:normal; width:max-content; background:#0c162bdf; color:white; padding:6px 14px; border-radius:20px;
+      font-size:13px;pointer-events:none;opacity:0;transition:opacity .3s}
+    #notice.show {opacity:1}
+    @media(max-width:340px){.action{padding:0 8px}.action svg{display:none}}
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <div class="control-dock" id="controlDock">
+    <button
+      id="nightToggle"
+      class="toggle-btn"
+      type="button"
+      role="switch"
+      aria-checked="false"
+      aria-label="Bật hoặc tắt hiệu ứng và nhạc"
+    >
+      <span class="toggle-label on">ON</span>
+      <span class="toggle-label off">OFF</span>
+      <span class="toggle-thumb"></span>
+    </button>
+    <button type="button" class="action" id="nextScene" title="Chuyển sang hình nền tiếp theo">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="M3 18l5-5 3 3 5-6 6 7"/></svg>
+      Đổi nền <span id="counter">1/5</span>
+    </button>
+    <button type="button" class="action" id="quit" title="Đóng ứng dụng và trở về màn hình ban đầu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M7 5.5a9 9 0 1 0 10 0"/></svg>Thoát
+    </button>
+    <output id="notice" aria-live="polite"></output>
+  </div>
+
+  <script src="gallery.js"></script>
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. CANVAS & RESPONSIVE 1920x1080 VIRTUAL COORDINATE SYSTEM
+      // =========================================================================
+      const canvas = document.getElementById('scene');
+      const ctx = canvas.getContext('2d', { alpha: false });
+      const VW = 1920;
+      const VH = 1080;
+
+      let view = {
+        dpr: 1,
+        width: window.innerWidth,
+        height: window.innerHeight,
+        scale: 1,
+        offsetX: 0,
+        offsetY: 0
+      };
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+
+        // Cover scaling keeps 1920x1080 crisp without distortion on any aspect ratio
+        const scale = Math.max(w / VW, h / VH);
+        view = {
+          dpr,
+          width: w,
+          height: h,
+          scale,
+          offsetX: (w - VW * scale) * 0.5,
+          offsetY: (h - VH * scale) * 0.5
+        };
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // =========================================================================
+      // 2. MATH & COLOR UTILITIES
+      // =========================================================================
+      const clamp = (v, min, max) => (v < min ? min : v > max ? max : v);
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const smoothstep = (t) => t * t * (3 - 2 * t);
+
+      function lerpRGB(c1, c2, t) {
+        const r = Math.round(lerp(c1[0], c2[0], t));
+        const g = Math.round(lerp(c1[1], c2[1], t));
+        const b = Math.round(lerp(c1[2], c2[2], t));
+        return `rgb(${r},${g},${b})`;
+      }
+
+      function lerpRGBA(c1, c2, t, a1 = 1, a2 = 1) {
+        const r = Math.round(lerp(c1[0], c2[0], t));
+        const g = Math.round(lerp(c1[1], c2[1], t));
+        const b = Math.round(lerp(c1[2], c2[2], t));
+        const a = lerp(a1, a2, t).toFixed(3);
+        return `rgba(${r},${g},${b},${a})`;
+      }
+
+      // Deterministic PRNG so the forest, ornaments, and snow mounds stay consistent
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        const next = () => {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+        // Reserve a sequence for deferred drawing without changing later branches.
+        next.reserve = count => {
+          const start = a;
+          a = (a + Math.imul(count, 0x6D2B79F5)) | 0;
+          return start;
+        };
+        return next;
+      }
+
+      // =========================================================================
+      // 3. SCENE STATE & TRANSITION
+      // =========================================================================
+      const state = {
+        isNightTarget: false,
+        nightFactor: 0,       // 0 = daytime (OFF), 1 = night (ON)
+        transitionDuration: 1.8, // seconds
+        fireIntensity: 0,
+        masterVolume: 0.75,
+        time: 0
+      };
+
+      const toggleBtn = document.getElementById('nightToggle');
+
+      function setNightMode(enabled) {
+        state.isNightTarget = Boolean(enabled);
+        // Lights: sweep bottom -> top over exact 3.0 wall-clock seconds when ON, all off instantly when OFF
+        state.lightStartMs = state.isNightTarget ? performance.now() : null;
+        toggleBtn.classList.toggle('on', state.isNightTarget);
+        toggleBtn.setAttribute('aria-checked', String(state.isNightTarget));
+        document.body.classList.toggle('is-night', state.isNightTarget);
+        gallery.toggle(state.isNightTarget);
+        if (state.isNightTarget) {
+          audioEngine.start();
+        } else {
+          audioEngine.stop();
+        }
+      }
+
+      toggleBtn.addEventListener('click', () => {
+        setNightMode(!state.isNightTarget);
+      });
+
+      // Expose clean bridge hooks for future C# WebView2 integration
+      window.setNightMode = setNightMode;
+      window.setMasterVolume = (vol) => {
+        state.masterVolume = clamp(Number(vol) || 0, 0, 1);
+        audioEngine.setVolume(state.masterVolume);
+      };
+      window.getSceneState = () => ({
+        isNight: state.isNightTarget,
+        nightFactor: state.nightFactor,
+        masterVolume: state.masterVolume
+      });
+      // Called from C# global mouse hook (physical pixel coords relative to window)
+      window.handleDesktopClick = (px, py) => {
+        const dpr = window.devicePixelRatio || 1;
+        const el = document.elementFromPoint(px / dpr, py / dpr);
+        const button = el?.closest('.control-dock button');
+        if (button) {
+          button.click();
+          return true;
+        }
+        return false;
+      };
+      // Tray toggle helper
+      window.toggleNightMode = () => setNightMode(!state.isNightTarget);
+
+      // =========================================================================
+      // 4. WEB AUDIO API SYNTHESIZER (Music Box "Silent Night" + Campfire Crackle)
+      // =========================================================================
+      class CozyAudioEngine {
+        constructor() {
+          this.ctx = null;
+          this.masterGain = null;
+          this.musicGain = null;
+          this.fireGain = null;
+          this.delayNode = null;
+          this.isPlaying = false;
+          this.noteTimer = null;
+          this.crackleTimer = null;
+          this.noteIndex = 0;
+
+          // Jingle Bells (monophonic / đơn âm) in C major — gentle music box arrangement
+          // [MIDI note (or null for rest), duration in beats]
+          const tempoBPM = 108;
+          this.beatSec = 60 / tempoBPM;
+          this.melody = [
+            // "Jin-gle bells, jin-gle bells, jin-gle all the way!"
+            [76, 1.0], [76, 1.0], [76, 2.0],
+            [76, 1.0], [76, 1.0], [76, 2.0],
+            [76, 1.0], [79, 1.0], [72, 1.5], [74, 0.5], [76, 4.0],
+            // "Oh what fun it is to ride in a one-horse o-pen sleigh, hey!"
+            [77, 1.0], [77, 1.0], [77, 1.5], [77, 0.5],
+            [77, 1.0], [76, 1.0], [76, 1.0], [76, 0.5], [76, 0.5],
+            [76, 1.0], [74, 1.0], [74, 1.0], [76, 1.0],
+            [74, 2.0], [79, 2.0],
+            // "Jin-gle bells, jin-gle bells, jin-gle all the way!"
+            [76, 1.0], [76, 1.0], [76, 2.0],
+            [76, 1.0], [76, 1.0], [76, 2.0],
+            [76, 1.0], [79, 1.0], [72, 1.5], [74, 0.5], [76, 4.0],
+            // "Oh what fun it is to ride in a one-horse o-pen sleigh!"
+            [77, 1.0], [77, 1.0], [77, 1.5], [77, 0.5],
+            [77, 1.0], [76, 1.0], [76, 1.0], [76, 0.5], [76, 0.5],
+            [79, 1.0], [79, 1.0], [77, 1.0], [74, 1.0],
+            [72, 4.0], [null, 4.0]
+          ];
+          // Polyphonic accompaniment: one chord per 4-beat bar [bass root, chord tones]
+          const C = [48, [60, 64, 67]], F = [53, [60, 65, 69]], G = [43, [59, 62, 65]];
+          this.barChords = [C, C, C, C, F, C, G, G, C, C, C, C, F, C, G, C, C];
+          this.beatPos = 0;
+        }
+
+        initContext() {
+          if (this.ctx) return;
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+
+          this.ctx = new AudioCtx();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = 0.0001;
+          this.masterGain.connect(this.ctx.destination);
+
+          // Soft stereo-like delay for celesta/music-box warmth
+          this.delayNode = this.ctx.createDelay(1.0);
+          this.delayNode.delayTime.value = 0.28;
+          const delayFeedback = this.ctx.createGain();
+          delayFeedback.gain.value = 0.22;
+          const delayFilter = this.ctx.createBiquadFilter();
+          delayFilter.type = 'lowpass';
+          delayFilter.frequency.value = 2200;
+
+          this.musicGain = this.ctx.createGain();
+          this.musicGain.gain.value = 0.34;
+          this.musicGain.connect(this.masterGain);
+          this.musicGain.connect(this.delayNode);
+          this.delayNode.connect(delayFilter);
+          delayFilter.connect(delayFeedback);
+          delayFeedback.connect(this.delayNode);
+          delayFilter.connect(this.masterGain);
+
+          // Campfire warm rumble + soft crackle bus
+          this.fireGain = this.ctx.createGain();
+          this.fireGain.gain.value = 0.16;
+          this.fireGain.connect(this.masterGain);
+          this.setupFireBed();
+        }
+
+        setupFireBed() {
+          const bufferSize = this.ctx.sampleRate * 3;
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          // Pink-ish noise for warm low fire bed
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.997 * b0 + white * 0.029;
+            b1 = 0.985 * b1 + white * 0.032;
+            b2 = 0.950 * b2 + white * 0.048;
+            data[i] = (b0 + b1 + b2 + white * 0.03) * 0.35;
+          }
+
+          const noiseSrc = this.ctx.createBufferSource();
+          noiseSrc.buffer = buffer;
+          noiseSrc.loop = true;
+
+          const lowpass = this.ctx.createBiquadFilter();
+          lowpass.type = 'lowpass';
+          lowpass.frequency.value = 340;
+
+          noiseSrc.connect(lowpass);
+          lowpass.connect(this.fireGain);
+          noiseSrc.start();
+        }
+
+        midiToFreq(midi) {
+          return 440 * Math.pow(2, (midi - 69) / 12);
+        }
+
+        playCelestaNote(midi, durationSec, volume = 0.28, offsetSec = 0) {
+          if (!this.ctx || !this.isPlaying) return;
+          const now = this.ctx.currentTime + offsetSec;
+          const freq = this.midiToFreq(midi);
+
+          // Fundamental sine + delicate 2nd/3rd harmonic bell overtones
+          const osc1 = this.ctx.createOscillator();
+          const osc2 = this.ctx.createOscillator();
+          const env = this.ctx.createGain();
+          const osc2Gain = this.ctx.createGain();
+
+          osc1.type = 'sine';
+          osc1.frequency.setValueAtTime(freq, now);
+
+          osc2.type = 'triangle';
+          osc2.frequency.setValueAtTime(freq * 2, now);
+          osc2Gain.gain.value = 0.14;
+
+          const decay = Math.max(1.1, durationSec * 1.35);
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.linearRampToValueAtTime(volume, now + 0.012);
+          env.gain.exponentialRampToValueAtTime(volume * 0.35, now + 0.25);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + decay);
+
+          osc1.connect(env);
+          osc2.connect(osc2Gain);
+          osc2Gain.connect(env);
+          env.connect(this.musicGain);
+
+          osc1.start(now);
+          osc2.start(now);
+          osc1.stop(now + decay + 0.05);
+          osc2.stop(now + decay + 0.05);
+        }
+
+        scheduleNextNote() {
+          if (!this.isPlaying) return;
+          const [midi, beats] = this.melody[this.noteIndex];
+          const durSec = beats * this.beatSec;
+
+          if (this.noteIndex === 0) this.beatPos = 0;
+
+          // At each bar start, schedule oom-pah accompaniment (bass on 1 & 3, chord on 2 & 4)
+          if (Math.abs(this.beatPos % 4) < 0.001) {
+            const chord = this.barChords[Math.floor(this.beatPos / 4) % this.barChords.length];
+            const [bass, tones] = chord;
+            const b = this.beatSec;
+            this.playCelestaNote(bass, b * 2, 0.15, 0);
+            this.playCelestaNote(bass + 7, b * 2, 0.11, b * 2);
+            for (const off of [b, b * 3]) {
+              tones.forEach((n) => this.playCelestaNote(n, b, 0.06, off));
+            }
+          }
+
+          if (midi !== null) {
+            this.playCelestaNote(midi, durSec, 0.24);
+            this.playCelestaNote(midi + 12, durSec, 0.05); // soft octave sparkle
+          }
+
+          this.beatPos += beats;
+          this.noteIndex = (this.noteIndex + 1) % this.melody.length;
+          this.noteTimer = setTimeout(() => this.scheduleNextNote(), durSec * 1000);
+        }
+
+        scheduleCrackle() {
+          if (!this.isPlaying || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          // Short bandpass-filtered impulse for subtle wood crackle
+          const len = Math.floor(this.ctx.sampleRate * (0.015 + Math.random() * 0.025));
+          const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const ch = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            const env = Math.pow(1 - i / len, 2.5);
+            ch[i] = (Math.random() * 2 - 1) * env;
+          }
+
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+
+          const bp = this.ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = 1400 + Math.random() * 2600;
+          bp.Q.value = 2.5;
+
+          const gain = this.ctx.createGain();
+          gain.gain.value = 0.04 + Math.random() * 0.09;
+
+          src.connect(bp);
+          bp.connect(gain);
+          gain.connect(this.fireGain);
+          src.start(now);
+
+          const nextDelay = 120 + Math.random() * 480;
+          this.crackleTimer = setTimeout(() => this.scheduleCrackle(), nextDelay);
+        }
+
+        start() {
+          this.initContext();
+          if (!this.ctx) return;
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+          if (this.isPlaying) return;
+          this.isPlaying = true;
+          this.noteIndex = 0;
+
+          const now = this.ctx.currentTime;
+          this.masterGain.gain.cancelScheduledValues(now);
+          this.masterGain.gain.setValueAtTime(Math.max(this.masterGain.gain.value, 0.0001), now);
+          this.masterGain.gain.linearRampToValueAtTime(state.masterVolume, now + 1.4);
+
+          this.scheduleNextNote();
+          this.scheduleCrackle();
+        }
+
+        stop() {
+          if (!this.ctx || !this.isPlaying) return;
+          this.isPlaying = false;
+          clearTimeout(this.noteTimer);
+          clearTimeout(this.crackleTimer);
+
+          const now = this.ctx.currentTime;
+          this.masterGain.gain.cancelScheduledValues(now);
+          this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
+          this.masterGain.gain.linearRampToValueAtTime(0.0001, now + 1.1);
+        }
+
+        setVolume(vol) {
+          if (!this.ctx || !this.masterGain || !this.isPlaying) return;
+          const now = this.ctx.currentTime;
+          this.masterGain.gain.setTargetAtTime(vol, now, 0.15);
+        }
+      }
+
+      const audioEngine = new CozyAudioEngine();
+      const gallery = createGallery(ctx, state, audioEngine);
+
+      // =========================================================================
+      // 5. PROCEDURAL SCENE ASSETS (Stars, Hills, Forest, Tree, Ornaments, Lights)
+      // =========================================================================
+      const rng = mulberry32(20261225);
+
+      // Stars in night sky
+      const stars = Array.from({ length: 130 }, () => ({
+        x: rng() * VW,
+        y: rng() * (VH * 0.56),
+        r: 0.7 + rng() * 1.9,
+        phase: rng() * Math.PI * 2,
+        speed: 0.8 + rng() * 2.2
+      }));
+
+      // Distant background pines (2 depth layers)
+      function createForestLayer(count, yBase, scaleMin, scaleMax, xSpread) {
+        const trees = [];
+        for (let i = 0; i < count; i++) {
+          const x = (i / (count - 1)) * xSpread + (rng() - 0.5) * 65;
+          const s = lerp(scaleMin, scaleMax, rng());
+          const y = yBase + (rng() - 0.5) * 28;
+          trees.push({ x, y, s, lean: (rng() - 0.5) * 0.04 });
+        }
+        return trees;
+      }
+
+      const farForest = createForestLayer(34, 595, 0.42, 0.75, VW + 120);
+      const midForest = createForestLayer(22, 650, 0.68, 1.08, VW + 120);
+
+      // Central Christmas Tree & Campfire positions (tree shifted +200px to the right)
+      const FIRE_POS = { x: 1485, y: 862 };
+      const TREE = {
+        x: 1080,
+        baseY: 862,
+        topY: 172,
+        halfW: 342
+      };
+
+      // =========================================================================
+      // 5B. PHOTOREALISTIC 3D BOTANICAL PINE TREE & GLASS BAUBLE PRE-RENDERER
+      // =========================================================================
+      const TREE_CANVAS_W = 940;
+      const TREE_CANVAS_H = 880;
+      const TREE_ANCHOR_X = TREE.x - TREE_CANVAS_W * 0.5;
+      const TREE_ANCHOR_Y = TREE.topY - 36;
+      const TREE_RES = 2; // 2x supersampled offscreen resolution (1880x1760 px)
+
+      function createOffscreen(w, h) {
+        const c = document.createElement('canvas');
+        c.width = Math.round(w);
+        c.height = Math.round(h);
+        return c;
+      }
+
+      // Build 3D botanical spruce structure & pre-render Day / Night / Fire / Front-wisps
+      const treeLayers = (() => {
+        const tRng = mulberry32(20261208);
+        const cx = TREE_CANVAS_W * 0.5;
+        const topLocalY = 36;
+        const baseLocalY = 36 + (TREE.baseY - TREE.topY);
+        const treeH = baseLocalY - topLocalY;
+
+        // 1) Generate all 3D shoots (leader spire + 28 whorls of curved boughs & side twigs)
+        const shoots = [];
+        const anchorCandidates = [];
+
+        function addShoot(x0, y0, x1, y1, zDepth, radialExp, uLevel, isFrontWisp = false) {
+          const dx = x1 - x0;
+          const dy = y1 - y0;
+          const len = Math.hypot(dx, dy);
+          if (len < 5) return;
+          const angle = Math.atan2(dy, dx);
+
+          // Precompute deterministic needles for this shoot so Day & Night match 1:1
+          const needleCount = Math.max(24, Math.round(len * 1.45));
+          // Five random samples per needle, replayed only when this shoot is drawn.
+          const needleSeed = tRng.reserve(5 * needleCount);
+          shoots.push({
+            x0, y0, x1, y1, len, angle, zDepth, radialExp, uLevel, isFrontWisp, needleSeed, needleCount,
+            snowSeed: tRng()
+          });
+        }
+
+        // Top vertical leader spire (narrow natural spruce crown like reference photo)
+        addShoot(cx, topLocalY + 58, cx, topLocalY, 0.25, 0.95, 0.02, false);
+        for (let s = 0; s < 7; s++) {
+          const sy = topLocalY + 14 + s * 7.5;
+          const side = s % 2 === 0 ? -1 : 1;
+          const ang = -Math.PI * 0.5 + side * (0.28 + tRng() * 0.22);
+          const sl = 15 + s * 2.4;
+          addShoot(cx, sy, cx + Math.cos(ang) * sl, sy + Math.sin(ang) * sl, 0.3, 0.92, 0.04, false);
+        }
+
+        // 26 organic whorls with natural tiered spruce arms & sweeping bottom skirt (like reference photo)
+        const WHORLS = 26;
+        for (let w = 0; w < WHORLS; w++) {
+          const u = 0.05 + (w / (WHORLS - 1)) * 0.95;
+          const yTrunk = topLocalY + 34 + u * (treeH - 64);
+          // Natural spruce flare with gentle tier rhythm
+          const tierWave = 0.86 + 0.18 * Math.pow(0.5 + 0.5 * Math.sin(u * Math.PI * 13.5), 1.3);
+          const maxR = (20 + (TREE.halfW - 6) * Math.pow(u, 1.08)) * tierWave;
+          const numBranches = Math.round(5 + u * 10);
+
+          for (let b = 0; b < numBranches; b++) {
+            const theta = (b / numBranches) * Math.PI * 2 + w * 2.39996 + (tRng() - 0.5) * 0.38;
+            const sinT = Math.sin(theta); // X projection (-1..1)
+            const cosT = Math.cos(theta); // Z depth (-1 back .. +1 front)
+
+            // Hero outer boughs poke out naturally like real asymmetrical spruce arms
+            const heroBoost = tRng() < 0.3 ? (0.12 + 0.16 * tRng()) : -0.06 * tRng();
+            const reachVar = clamp(0.72 + 0.34 * tRng() + heroBoost, 0.58, 1.24);
+            const bLen = maxR * reachVar;
+
+            // Perspective foreshortening & natural gravity droop (flattening horizontally at snow skirt)
+            const skirtFlatten = u > 0.84 ? lerp(1, 0.42, (u - 0.84) / 0.16) : 1;
+            const projX = sinT * bLen;
+            const droop = ((14 + u * 38) * (0.82 + 0.32 * tRng()) + Math.max(-0.3, cosT) * (9 + u * 22)) * skirtFlatten;
+
+            const ctrlX = cx + projX * 0.55;
+            const ctrlY = yTrunk + droop * 1.18;
+            const tipX = cx + projX;
+            const tipY = yTrunk + droop * 0.82;
+
+            const qPoint = (t) => {
+              const inv = 1 - t;
+              return {
+                x: inv * inv * cx + 2 * inv * t * ctrlX + t * t * tipX,
+                y: inv * inv * yTrunk + 2 * inv * t * ctrlY + t * t * tipY
+              };
+            };
+
+            // Spine segments along the bough
+            const segs = Math.max(3, Math.round(3 + u * 4));
+            for (let s = 0; s < segs; s++) {
+              const t0 = s / segs;
+              const t1 = (s + 1) / segs;
+              const p0 = qPoint(t0);
+              const p1 = qPoint(t1);
+              const rad = lerp(0.15, 1.0, t1);
+              const frontWisp = cosT > 0.58 && t1 > 0.68 && tRng() < 0.28;
+              addShoot(p0.x, p0.y, p1.x, p1.y, cosT + t1 * 0.08, rad, u, frontWisp);
+
+              // Feathery lateral side-shoots sprouting off each bough segment
+              if (t1 > 0.2) {
+                const boughAng = Math.atan2(p1.y - p0.y, p1.x - p0.x);
+                const subCount = u > 0.45 && t1 > 0.45 ? 3 : 2;
+                for (let k = 0; k < subCount; k++) {
+                  const side = k === 0 ? -1 : k === 1 ? 1 : (tRng() < 0.5 ? -0.55 : 0.55);
+                  const spread = (0.42 + tRng() * 0.34) * side;
+                  const sAng = boughAng + spread;
+                  const sLen = (18 + u * 29) * (1.12 - 0.38 * t0) * (0.75 + 0.45 * tRng());
+                  const anchor = qPoint(lerp(t0, t1, 0.35 + 0.5 * tRng()));
+                  const sx1 = anchor.x + Math.cos(sAng) * sLen;
+                  const sy1 = anchor.y + Math.sin(sAng) * sLen + 2.5;
+                  const subFront = cosT > 0.52 && t1 > 0.62 && tRng() < 0.26;
+                  addShoot(anchor.x, anchor.y, sx1, sy1, cosT + 0.1 * side * 0.2, clamp(rad + 0.08, 0, 1), u, subFront);
+                }
+              }
+            }
+
+            // Record natural front/side bough tips for hanging ornaments realistically
+            if (cosT > -0.15 && u > 0.11 && u < 0.96) {
+              const pAnchor = qPoint(0.74 + 0.22 * tRng());
+              anchorCandidates.push({
+                x: TREE_ANCHOR_X + pAnchor.x,
+                y: TREE_ANCHOR_Y + pAnchor.y,
+                u,
+                cosT,
+                sinT
+              });
+            }
+          }
+        }
+
+        // Sort shoots strictly back-to-front in 3D space (with slight upper-over-lower bough overlap)
+        shoots.sort((a, b) => (a.zDepth - a.uLevel * 0.12) - (b.zDepth - b.uLevel * 0.12));
+
+        // Helper to draw woody trunk in the middle of the tree (partially glimpsed in deep gaps)
+        function drawTrunkPass(targetCtx, isNight) {
+          const grad = targetCtx.createLinearGradient(cx - 22, 0, cx + 22, 0);
+          if (!isNight) {
+            grad.addColorStop(0, '#1e130b');
+            grad.addColorStop(0.45, '#3b2616');
+            grad.addColorStop(1, '#150d07');
+          } else {
+            grad.addColorStop(0, '#0a0705');
+            grad.addColorStop(0.45, '#17100a');
+            grad.addColorStop(1, '#060403');
+          }
+          targetCtx.fillStyle = grad;
+          targetCtx.beginPath();
+          targetCtx.moveTo(cx - 2.5, topLocalY + 35);
+          targetCtx.lineTo(cx - 20, baseLocalY - 12);
+          targetCtx.lineTo(cx + 20, baseLocalY - 12);
+          targetCtx.lineTo(cx + 2.5, topLocalY + 35);
+          targetCtx.closePath();
+          targetCtx.fill();
+        }
+
+        // Render a single shoot onto Day, Night, and Firelight canvases
+        function renderShootToContexts(s, dayC, nightC, fireC) {
+          // 3D illumination factors
+          const dirX = Math.cos(s.angle);
+          const dirY = Math.sin(s.angle);
+          // Upper-left natural sky light + radial ambient occlusion from deep interior
+          const ao = smoothstep(clamp(s.radialExp, 0.05, 1));
+          const depthLit = clamp((s.zDepth + 1) * 0.5, 0, 1);
+          const skyBias = clamp(0.62 - dirX * 0.18 - dirY * 0.22, 0.2, 1);
+          const light = clamp(ao * (0.38 + 0.42 * depthLit + 0.28 * skyBias), 0.04, 1);
+
+          // 1. Deep soft ambient occlusion cushion behind shoot (creates rich dark pockets like photo)
+          const aoAlphaDay = lerp(0.44, 0.16, ao);
+          const aoAlphaNight = lerp(0.56, 0.24, ao);
+          dayC.strokeStyle = `rgba(4, 18, 7, ${aoAlphaDay.toFixed(3)})`;
+          dayC.lineWidth = 11 + s.uLevel * 7;
+          dayC.lineCap = 'round';
+          dayC.beginPath();
+          dayC.moveTo(s.x0, s.y0);
+          dayC.lineTo(s.x1, s.y1);
+          dayC.stroke();
+
+          nightC.strokeStyle = `rgba(2, 8, 7, ${aoAlphaNight.toFixed(3)})`;
+          nightC.lineWidth = 11 + s.uLevel * 7;
+          nightC.lineCap = 'round';
+          nightC.beginPath();
+          nightC.moveTo(s.x0, s.y0);
+          nightC.lineTo(s.x1, s.y1);
+          nightC.stroke();
+
+          // 2. Subtle woody twig spine
+          if (s.radialExp > 0.35) {
+            dayC.strokeStyle = `rgba(62, 43, 24, ${(0.45 * ao).toFixed(2)})`;
+            dayC.lineWidth = 1.4;
+            dayC.beginPath();
+            dayC.moveTo(s.x0, s.y0);
+            dayC.lineTo(lerp(s.x0, s.x1, 0.82), lerp(s.y0, s.y1, 0.82));
+            dayC.stroke();
+          }
+
+          // 3. Batch individual pine needles into 4 realistic botanical color bands
+          // Palette sampled directly from natural spruce foliage (deep forest -> emerald -> sunlit olive-green tip)
+          const dayBands = [
+            `rgb(${Math.round(lerp(5, 16, light))}, ${Math.round(lerp(22, 52, light))}, ${Math.round(lerp(8, 18, light))})`,
+            `rgb(${Math.round(lerp(12, 34, light))}, ${Math.round(lerp(40, 86, light))}, ${Math.round(lerp(14, 28, light))})`,
+            `rgb(${Math.round(lerp(22, 58, light))}, ${Math.round(lerp(62, 118, light))}, ${Math.round(lerp(20, 38, light))})`,
+            `rgb(${Math.round(lerp(36, 94, light))}, ${Math.round(lerp(84, 154, light))}, ${Math.round(lerp(28, 54, light))})`
+          ];
+          const nightBands = [
+            `rgb(${Math.round(lerp(2, 7, light))}, ${Math.round(lerp(9, 22, light))}, ${Math.round(lerp(7, 16, light))})`,
+            `rgb(${Math.round(lerp(5, 13, light))}, ${Math.round(lerp(16, 36, light))}, ${Math.round(lerp(12, 26, light))})`,
+            `rgb(${Math.round(lerp(9, 21, light))}, ${Math.round(lerp(25, 50, light))}, ${Math.round(lerp(18, 36, light))})`,
+            `rgb(${Math.round(lerp(14, 32, light))}, ${Math.round(lerp(34, 66, light))}, ${Math.round(lerp(24, 46, light))})`
+          ];
+
+          const paths = [[], [], [], []];
+          const { needleCount, needleSeed, uLevel } = s;
+          const random = mulberry32(needleSeed);
+          for (let i = 0; i < needleCount; i++) {
+            const t = Math.pow(random(), 0.88); // slightly denser toward shoot tip
+            const sideChoice = random();
+            let sideAngle;
+            if (sideChoice < 0.42) {
+              sideAngle = -(0.34 + random() * 0.46); // upper/left fan
+            } else if (sideChoice < 0.84) {
+              sideAngle = (0.34 + random() * 0.46);  // lower/right fan
+            } else {
+              sideAngle = (random() - 0.5) * 0.36;   // foreshortened center needles
+            }
+            const tipTaper = t > 0.82 ? lerp(1, 0.38, (t - 0.82) / 0.18) : lerp(0.75, 1.05, t);
+            const nLen = (10 + uLevel * 8.5) * (0.72 + random() * 0.52) * tipTaper;
+            const shadeJitter = random();
+
+            const bx = lerp(s.x0, s.x1, t);
+            const by = lerp(s.y0, s.y1, t);
+            const nAng = s.angle + sideAngle;
+            const nx1 = bx + Math.cos(nAng) * nLen;
+            const ny1 = by + Math.sin(nAng) * nLen;
+
+            // Upper needles & tip needles catch brighter natural highlight
+            const upperBoost = Math.sin(nAng) < 0 ? 0.22 : -0.1;
+            const score = clamp(shadeJitter * 0.65 + t * 0.28 + upperBoost + light * 0.22, 0, 0.999);
+            const bIdx = Math.min(3, Math.floor(score * 4));
+            paths[bIdx].push(bx, by, nx1, ny1);
+          }
+
+          dayC.lineCap = 'round';
+          nightC.lineCap = 'round';
+          for (let b = 0; b < 4; b++) {
+            const segList = paths[b];
+            if (segList.length === 0) continue;
+            const lw = b === 3 ? 0.95 : 1.15;
+
+            dayC.strokeStyle = dayBands[b];
+            dayC.lineWidth = lw;
+            dayC.beginPath();
+            for (let i = 0; i < segList.length; i += 4) {
+              dayC.moveTo(segList[i], segList[i + 1]);
+              dayC.lineTo(segList[i + 2], segList[i + 3]);
+            }
+            dayC.stroke();
+
+            nightC.strokeStyle = nightBands[b];
+            nightC.lineWidth = lw;
+            nightC.beginPath();
+            for (let i = 0; i < segList.length; i += 4) {
+              nightC.moveTo(segList[i], segList[i + 1]);
+              nightC.lineTo(segList[i + 2], segList[i + 3]);
+            }
+            nightC.stroke();
+          }
+
+          // 4. Warm firelight needle rim-lighting on lower-right facing outer shoots
+          if (fireC && s.uLevel > 0.38 && s.x1 > cx - 40 && s.zDepth > -0.25) {
+            const worldX = TREE_ANCHOR_X + s.x1;
+            const worldY = TREE_ANCHOR_Y + s.y1;
+            const distFire = Math.hypot(FIRE_POS.x - worldX, FIRE_POS.y - worldY);
+            const fireReach = clamp(1 - distFire / 540, 0, 1);
+            const fireAlpha = fireReach * fireReach * ao * 0.68;
+            if (fireAlpha > 0.025) {
+              const warmSegs = paths[2].concat(paths[3]);
+              if (warmSegs.length > 0) {
+                fireC.strokeStyle = `rgba(255, 148, 52, ${fireAlpha.toFixed(3)})`;
+                fireC.lineWidth = 1.05;
+                fireC.lineCap = 'round';
+                fireC.beginPath();
+                for (let i = 0; i < warmSegs.length; i += 8) {
+                  fireC.moveTo(warmSegs[i], warmSegs[i + 1]);
+                  fireC.lineTo(warmSegs[i + 2], warmSegs[i + 3]);
+                }
+                fireC.stroke();
+              }
+            }
+          }
+
+          // 5. Delicate natural winter frost / light snow flecks on select upper outer needles
+          // Kept subtle so the rich realistic pine needle texture remains crisp like the reference photo
+          if (s.radialExp > 0.78 && s.zDepth > -0.1 && s.snowSeed < 0.34) {
+            const frostSegs = paths[3];
+            if (frostSegs.length >= 8) {
+              dayC.strokeStyle = 'rgba(244, 250, 255, 0.55)';
+              dayC.lineWidth = 1.1;
+              dayC.beginPath();
+              for (let i = 0; i < frostSegs.length; i += 12) {
+                const mx = lerp(frostSegs[i], frostSegs[i + 2], 0.45);
+                const my = lerp(frostSegs[i + 1], frostSegs[i + 3], 0.45);
+                dayC.moveTo(mx, my);
+                dayC.lineTo(frostSegs[i + 2], frostSegs[i + 3]);
+              }
+              dayC.stroke();
+
+              nightC.strokeStyle = 'rgba(120, 142, 182, 0.36)';
+              nightC.lineWidth = 1.05;
+              nightC.beginPath();
+              for (let i = 0; i < frostSegs.length; i += 12) {
+                const mx = lerp(frostSegs[i], frostSegs[i + 2], 0.45);
+                const my = lerp(frostSegs[i + 1], frostSegs[i + 3], 0.45);
+                nightC.moveTo(mx, my);
+                nightC.lineTo(frostSegs[i + 2], frostSegs[i + 3]);
+              }
+              nightC.stroke();
+            }
+          }
+        }
+
+        // Show the same silhouette and ornament anchors while fine needles render.
+        function preview(isNight) {
+          const layer = createOffscreen(TREE_CANVAS_W, TREE_CANVAS_H);
+          const c = layer.getContext('2d');
+          drawTrunkPass(c, isNight);
+          c.lineCap = 'round';
+          const shades = isNight ? ['#04100e','#081d18','#102e25','#173c31']
+                                 : ['#071e0e','#103519','#1d4c22','#31632b'];
+          for (const s of shoots) {
+            const light = (s.zDepth + 1) * 0.6 + s.radialExp * 1.8;
+            c.strokeStyle = shades[Math.min(3, Math.floor(light))];
+            c.lineWidth = 10 + 8 * s.uLevel;
+            c.beginPath();
+            c.moveTo(s.x0, s.y0);
+            c.lineTo(s.x1, s.y1);
+            c.stroke();
+          }
+          return layer;
+        }
+
+        function* buildLayers() {
+          const dayBack = createOffscreen(TREE_CANVAS_W * TREE_RES, TREE_CANVAS_H * TREE_RES);
+          const nightBack = createOffscreen(TREE_CANVAS_W * TREE_RES, TREE_CANVAS_H * TREE_RES);
+          const fireBack = createOffscreen(TREE_CANVAS_W * TREE_RES, TREE_CANVAS_H * TREE_RES);
+          const dayFront = createOffscreen(TREE_CANVAS_W * TREE_RES, TREE_CANVAS_H * TREE_RES);
+          const nightFront = createOffscreen(TREE_CANVAS_W * TREE_RES, TREE_CANVAS_H * TREE_RES);
+
+          const dCtx = dayBack.getContext('2d');
+          const nCtx = nightBack.getContext('2d');
+          const fCtx = fireBack.getContext('2d');
+          const dfCtx = dayFront.getContext('2d');
+          const nfCtx = nightFront.getContext('2d');
+
+          [dCtx, nCtx, fCtx, dfCtx, nfCtx].forEach((c) => c.scale(TREE_RES, TREE_RES));
+
+          // Draw back branches, then trunk, then mid/front branches
+          let trunkDrawn = false;
+          for (const s of shoots) {
+            yield;
+            if (!trunkDrawn && s.zDepth > -0.15) {
+              drawTrunkPass(dCtx, false);
+              drawTrunkPass(nCtx, true);
+              trunkDrawn = true;
+            }
+            if (s.isFrontWisp) {
+              renderShootToContexts(s, dfCtx, nfCtx, null);
+            } else {
+              renderShootToContexts(s, dCtx, nCtx, fCtx);
+            }
+          }
+          if (!trunkDrawn) {
+            drawTrunkPass(dCtx, false);
+            drawTrunkPass(nCtx, true);
+          }
+
+          return { dayBack, nightBack, fireBack, dayFront, nightFront, anchorCandidates };
+        }
+
+        const layers = { dayBack: preview(false), nightBack: preview(true), anchorCandidates };
+        const builder = buildLayers();
+        function refine() {
+          const deadline = performance.now() + 6;
+          do {
+            const result = builder.next();
+            if (result.done) {
+              Object.assign(layers, result.value);
+              return;
+            }
+          } while (performance.now() < deadline);
+          requestAnimationFrame(refine);
+        }
+        requestAnimationFrame(() => requestAnimationFrame(refine));
+        return layers;
+      })();
+
+      // Pre-render photorealistic 3D lacquered glass bauble sprites (like uploaded ornament photo)
+      const BAUBLE_STYLES = [
+        {
+          name: 'ruby',
+          bright: '#ff7a7a', mid: '#df1119', deep: '#880308', core: '#320003', rim: '#ff4d54',
+          capMetal: 'silver', hasStars: true
+        },
+        {
+          name: 'emerald',
+          bright: '#b4e878', mid: '#3a7818', deep: '#193f07', core: '#081a02', rim: '#74b842',
+          capMetal: 'silver', hasStars: true
+        },
+        {
+          name: 'sapphire',
+          bright: '#92d4ff', mid: '#1870df', deep: '#09327c', core: '#031133', rim: '#4da3ff',
+          capMetal: 'silver', hasStars: false
+        },
+        {
+          name: 'crimsonGloss',
+          bright: '#ff8585', mid: '#d10e16', deep: '#7a0207', core: '#2b0002', rim: '#f03a42',
+          capMetal: 'gold', hasStars: false
+        },
+        {
+          name: 'gold',
+          bright: '#fff6c4', mid: '#e2a829', deep: '#8f5b08', core: '#3b2102', rim: '#ffd466',
+          capMetal: 'gold', hasStars: false
+        },
+        {
+          name: 'silver',
+          bright: '#ffffff', mid: '#c9d4e2', deep: '#6c788a', core: '#2b323d', rim: '#eef4fa',
+          capMetal: 'silver', hasStars: true
+        }
+      ];
+
+      function drawGoldenStarburst(bCtx, sx, sy, outerR, scaleX, rot, alpha) {
+        bCtx.save();
+        bCtx.translate(sx, sy);
+        bCtx.rotate(rot);
+        bCtx.scale(scaleX, 1);
+        const points = 10;
+        const innerR = outerR * 0.34;
+        bCtx.beginPath();
+        for (let i = 0; i < points * 2; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const a = (i * Math.PI) / points;
+          const px = Math.cos(a) * r;
+          const py = Math.sin(a) * r;
+          if (i === 0) bCtx.moveTo(px, py);
+          else bCtx.lineTo(px, py);
+        }
+        bCtx.closePath();
+        const g = bCtx.createLinearGradient(-outerR, -outerR, outerR, outerR);
+        g.addColorStop(0, `rgba(255, 244, 175, ${alpha})`);
+        g.addColorStop(0.5, `rgba(240, 192, 68, ${alpha})`);
+        g.addColorStop(1, `rgba(184, 128, 24, ${alpha})`);
+        bCtx.fillStyle = g;
+        bCtx.fill();
+        bCtx.restore();
+      }
+
+      function createBaubleSprite(style, variantSeed) {
+        const S = 144; // high-res sprite canvas
+        const c = createOffscreen(S, S);
+        const bCtx = c.getContext('2d');
+        const cx = S * 0.5;
+        const cy = S * 0.56;
+        const R = S * 0.35;
+        const vRng = mulberry32(variantSeed);
+
+        // 1. Metallic wire hanger ring above cap
+        const capW = R * 0.36;
+        const capH = R * 0.24;
+        const capTopY = cy - R - capH + 3;
+        bCtx.strokeStyle = style.capMetal === 'gold' ? '#e5c158' : '#cbd5e1';
+        bCtx.lineWidth = 2.4;
+        bCtx.beginPath();
+        bCtx.arc(cx, capTopY - 4, 6.2, 0, Math.PI * 2);
+        bCtx.stroke();
+
+        // 2. Sphere base & multi-layered studio glass shading
+        bCtx.save();
+        bCtx.beginPath();
+        bCtx.arc(cx, cy, R, 0, Math.PI * 2);
+        bCtx.clip();
+
+        // Deep base fill
+        bCtx.fillStyle = style.core;
+        bCtx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+        // Off-center rich lacquer spherical gradient
+        const bodyGrad = bCtx.createRadialGradient(
+          cx - R * 0.34, cy - R * 0.34, R * 0.06,
+          cx - R * 0.06, cy - R * 0.04, R * 1.12
+        );
+        bodyGrad.addColorStop(0, style.bright);
+        bodyGrad.addColorStop(0.24, style.mid);
+        bodyGrad.addColorStop(0.62, style.deep);
+        bodyGrad.addColorStop(0.88, style.core);
+        bodyGrad.addColorStop(1, style.rim);
+        bCtx.fillStyle = bodyGrad;
+        bCtx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+        // Printed golden starburst decals on curved bauble surface (under clear glass coat!)
+        if (style.hasStars) {
+          const starSpots = [
+            { dx: -0.34, dy: 0.14, sz: 0.21, sx: 0.88, rot: 0.15 },
+            { dx: 0.24,  dy: -0.04, sz: 0.20, sx: 0.94, rot: 0.42 },
+            { dx: 0.18,  dy: 0.52, sz: 0.23, sx: 0.85, rot: -0.2 },
+            { dx: -0.22, dy: 0.58, sz: 0.21, sx: 0.82, rot: 0.3 },
+            { dx: 0.42,  dy: -0.52, sz: 0.16, sx: 0.72, rot: 0.6 }
+          ];
+          for (const sp of starSpots) {
+            const jx = sp.dx + (vRng() - 0.5) * 0.08;
+            const jy = sp.dy + (vRng() - 0.5) * 0.08;
+            if (Math.hypot(jx, jy) < 0.84) {
+              drawGoldenStarburst(
+                bCtx,
+                cx + jx * R,
+                cy + jy * R,
+                R * sp.sz,
+                sp.sx,
+                sp.rot + vRng() * 0.5,
+                style.name === 'silver' ? 0.75 : 0.92
+              );
+            }
+          }
+        }
+
+        // Broad curved studio softbox reflection on upper-left quadrant
+        const softRefl = bCtx.createRadialGradient(
+          cx - R * 0.38, cy - R * 0.38, R * 0.02,
+          cx - R * 0.32, cy - R * 0.32, R * 0.54
+        );
+        softRefl.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+        softRefl.addColorStop(0.35, 'rgba(255, 255, 255, 0.48)');
+        softRefl.addColorStop(0.7, 'rgba(255, 255, 255, 0.08)');
+        softRefl.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        bCtx.fillStyle = softRefl;
+        bCtx.beginPath();
+        bCtx.arc(cx - R * 0.32, cy - R * 0.32, R * 0.54, 0, Math.PI * 2);
+        bCtx.fill();
+
+        // Sleek curved glass contour reflection sweeping along upper-right & left rim
+        bCtx.strokeStyle = 'rgba(255, 255, 255, 0.62)';
+        bCtx.lineWidth = R * 0.085;
+        bCtx.lineCap = 'round';
+        bCtx.beginPath();
+        bCtx.arc(cx, cy, R * 0.82, -Math.PI * 0.42, -Math.PI * 0.08);
+        bCtx.stroke();
+
+        bCtx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+        bCtx.lineWidth = R * 0.055;
+        bCtx.beginPath();
+        bCtx.arc(cx, cy, R * 0.85, Math.PI * 0.68, Math.PI * 1.05);
+        bCtx.stroke();
+
+        // Crisp primary studio window hotspot + secondary catchlight
+        bCtx.save();
+        bCtx.translate(cx - R * 0.41, cy - R * 0.41);
+        bCtx.rotate(-0.68);
+        bCtx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+        bCtx.beginPath();
+        bCtx.ellipse(0, 0, R * 0.21, R * 0.11, 0, 0, Math.PI * 2);
+        bCtx.fill();
+        bCtx.restore();
+
+        // Characteristic lower-right Fresnel bounce reflection ovals (just like reference baubles)
+        bCtx.save();
+        bCtx.translate(cx + R * 0.54, cy + R * 0.46);
+        bCtx.rotate(-0.75);
+        bCtx.fillStyle = 'rgba(255, 250, 250, 0.82)';
+        bCtx.beginPath();
+        bCtx.ellipse(0, 0, R * 0.13, R * 0.065, 0, 0, Math.PI * 2);
+        bCtx.fill();
+        bCtx.restore();
+
+        bCtx.save();
+        bCtx.translate(cx - R * 0.58, cy + R * 0.36);
+        bCtx.rotate(0.85);
+        bCtx.fillStyle = 'rgba(255, 250, 250, 0.72)';
+        bCtx.beginPath();
+        bCtx.ellipse(0, 0, R * 0.11, R * 0.055, 0, 0, Math.PI * 2);
+        bCtx.fill();
+        bCtx.restore();
+
+        // Subtle dark Fresnel edge ring for crisp 3D glass depth
+        bCtx.strokeStyle = 'rgba(10, 4, 6, 0.36)';
+        bCtx.lineWidth = 2.2;
+        bCtx.beginPath();
+        bCtx.arc(cx, cy, R - 0.8, 0, Math.PI * 2);
+        bCtx.stroke();
+
+        // Shadow cast right under the crown cap onto top of sphere
+        const capShadow = bCtx.createLinearGradient(0, cy - R, 0, cy - R + 8);
+        capShadow.addColorStop(0, 'rgba(0, 0, 0, 0.45)');
+        capShadow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        bCtx.fillStyle = capShadow;
+        bCtx.fillRect(cx - capW, cy - R, capW * 2, 9);
+
+        bCtx.restore();
+
+        // 3. Fluted metallic silver/gold crown cap with vertical ridges
+        const capX = cx - capW * 0.5;
+        const capGrad = bCtx.createLinearGradient(capX, 0, capX + capW, 0);
+        if (style.capMetal === 'gold') {
+          capGrad.addColorStop(0, '#6b4c12');
+          capGrad.addColorStop(0.22, '#fce588');
+          capGrad.addColorStop(0.45, '#b8861e');
+          capGrad.addColorStop(0.72, '#fff3b8');
+          capGrad.addColorStop(1, '#573c0c');
+        } else {
+          capGrad.addColorStop(0, '#3f4754');
+          capGrad.addColorStop(0.22, '#f8fafc');
+          capGrad.addColorStop(0.46, '#8b96a8');
+          capGrad.addColorStop(0.74, '#eef2f7');
+          capGrad.addColorStop(1, '#2d333d');
+        }
+
+        bCtx.fillStyle = capGrad;
+        bCtx.beginPath();
+        bCtx.roundRect(capX, capTopY, capW, capH, [3, 3, 1, 1]);
+        bCtx.fill();
+
+        // Vertical fluted ridges on crown cap
+        const flutes = 5;
+        for (let f = 1; f < flutes; f++) {
+          const fx = capX + (f / flutes) * capW;
+          bCtx.strokeStyle = f % 2 === 0 ? 'rgba(255,255,255,0.55)' : 'rgba(20,24,32,0.48)';
+          bCtx.lineWidth = 1.1;
+          bCtx.beginPath();
+          bCtx.moveTo(fx, capTopY + 1.5);
+          bCtx.lineTo(fx, capTopY + capH - 1.5);
+          bCtx.stroke();
+        }
+
+        return { canvas: c, cx, cy, R };
+      }
+
+      const baubleSprites = BAUBLE_STYLES.map((st, idx) => ({
+        style: st,
+        variants: [
+          createBaubleSprite(st, 700 + idx * 17),
+          createBaubleSprite(st, 900 + idx * 31)
+        ]
+      }));
+
+      // Select well-spaced natural branch anchors across the tree for realistic ornament hanging
+      const ornaments = (() => {
+        const list = [];
+        const pool = treeLayers.anchorCandidates.slice();
+        // Deterministic shuffle
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const tmp = pool[i];
+          pool[i] = pool[j];
+          pool[j] = tmp;
+        }
+
+        // Weighted style indices favoring Ruby Red, Emerald Green, Sapphire Blue, plus Gold & Silver
+        const styleBag = [0, 0, 1, 1, 2, 2, 3, 4, 5];
+
+        for (const cand of pool) {
+          if (list.length >= 28) break;
+          // Smaller baubles near top spire, larger statement baubles on lower boughs (like photo)
+          const r = lerp(11.5, 24.5, Math.pow(cand.u, 0.82)) * (0.9 + 0.2 * rng());
+          const stringLen = 5 + rng() * 8;
+          const ox = cand.x;
+          const oy = cand.y + r + stringLen;
+
+          // Keep baubles above the snow skirt and clear of the foreground gift cluster
+          if (oy > TREE.baseY - 14) continue;
+          if (oy > TREE.baseY - 68 && ox > TREE.x - 245 && ox < TREE.x + 190) continue;
+
+          // Keep clean spacing so baubles never collide awkwardly
+          const minDist = r * 2.45 + 16;
+          if (list.some((o) => Math.hypot(o.x - ox, o.y - oy) < minDist)) continue;
+
+          const sIdx = styleBag[list.length % styleBag.length];
+          const spriteGroup = baubleSprites[sIdx];
+          const sprite = spriteGroup.variants[list.length % spriteGroup.variants.length];
+
+          list.push({
+            x: ox,
+            y: oy,
+            anchorY: cand.y,
+            r,
+            sprite,
+            styleName: spriteGroup.style.name,
+            phase: rng() * Math.PI * 2
+          });
+        }
+        return list.sort((a, b) => a.y - b.y);
+      })();
+
+      // String lights draped in 6 natural organic garlands following the spruce cone
+      const LIGHT_COLORS = [
+        [255, 195, 95],  // warm incandescent gold
+        [255, 92, 88],   // festive red
+        [255, 218, 110], // warm champagne
+        [88, 222, 138],  // emerald green
+        [105, 182, 255]  // crystal blue
+      ];
+
+      const garlands = [];
+      const lightBulbs = [];
+      for (let g = 0; g < 6; g++) {
+        const t = (g + 0.65) / 6.35;
+        const yLeft = lerp(TREE.topY + 62, TREE.baseY - 72, t) - 10;
+        const yRight = yLeft + (g % 2 === 0 ? 24 : -16);
+        const coneHalf = 22 + (TREE.halfW - 36) * Math.pow(t, 1.05) * 0.86;
+        const x1 = TREE.x - coneHalf;
+        const x2 = TREE.x + coneHalf;
+        const sag = 28 + g * 9;
+        const cx = TREE.x + (g % 2 === 0 ? -12 : 12);
+        const cy = (yLeft + yRight) * 0.5 + sag;
+        garlands.push({ x1, y1: yLeft, cx, cy, x2, y2: yRight });
+
+        const bulbCount = 7 + g * 3;
+        for (let b = 0; b <= bulbCount; b++) {
+          const u = b / bulbCount;
+          const inv = 1 - u;
+          const bx = inv * inv * x1 + 2 * inv * u * cx + u * u * x2;
+          const by = inv * inv * yLeft + 2 * inv * u * cy + u * u * yRight;
+          const col = LIGHT_COLORS[(b + g * 2) % LIGHT_COLORS.length];
+          lightBulbs.push({
+            x: bx,
+            y: by + 2.5,
+            color: col,
+            phase: (b * 0.7 + g * 1.3),
+            speed: 1.8 + (b % 3) * 0.45
+          });
+        }
+      }
+
+      // =========================================================================
+      // 6. PARTICLE SYSTEMS (Campfire, Embers, Night Snowfall)
+      // =========================================================================
+      const fireParticles = [];
+      const emberParticles = [];
+      const snowflakes = Array.from({ length: 140 }, () => ({
+        x: Math.random() * VW,
+        y: Math.random() * VH,
+        r: 1.4 + Math.random() * 3.2,
+        vy: 32 + Math.random() * 52,
+        vx: -14 + Math.random() * 28,
+        swayPhase: Math.random() * Math.PI * 2,
+        swayAmp: 12 + Math.random() * 22,
+        alpha: 0.45 + Math.random() * 0.5
+      }));
+
+      function updateParticles(dt) {
+        // Fire intensity ramps smoothly with nightFactor
+        const targetFire = state.isNightTarget ? clamp((state.nightFactor - 0.15) / 0.7, 0, 1) : state.nightFactor;
+        state.fireIntensity = lerp(state.fireIntensity, targetFire, clamp(dt * 4, 0, 1));
+
+        if (state.fireIntensity > 0.02) {
+          // Spawn flame particles
+          const spawnCount = Math.floor(3 + state.fireIntensity * 5);
+          for (let i = 0; i < spawnCount; i++) {
+            fireParticles.push({
+              x: FIRE_POS.x + (Math.random() - 0.5) * 54,
+              y: FIRE_POS.y + (Math.random() - 0.5) * 10,
+              vx: (Math.random() - 0.5) * 28,
+              vy: -(65 + Math.random() * 110) * (0.5 + 0.5 * state.fireIntensity),
+              life: 0,
+              maxLife: 0.45 + Math.random() * 0.5,
+              size: (14 + Math.random() * 22) * (0.5 + 0.5 * state.fireIntensity),
+              hueShift: Math.random()
+            });
+          }
+          // Spawn rising embers
+          if (Math.random() < 0.45 * state.fireIntensity) {
+            emberParticles.push({
+              x: FIRE_POS.x + (Math.random() - 0.5) * 44,
+              y: FIRE_POS.y - 12,
+              vx: (Math.random() - 0.5) * 35,
+              vy: -(70 + Math.random() * 90),
+              life: 0,
+              maxLife: 1.2 + Math.random() * 1.4,
+              size: 1.4 + Math.random() * 2.4,
+              wobble: Math.random() * Math.PI * 2
+            });
+          }
+        }
+
+        for (let i = fireParticles.length - 1; i >= 0; i--) {
+          const p = fireParticles[i];
+          p.life += dt;
+          if (p.life >= p.maxLife) {
+            fireParticles.splice(i, 1);
+            continue;
+          }
+          p.x += p.vx * dt + Math.sin(state.time * 9 + p.hueShift * 10) * 18 * dt;
+          p.y += p.vy * dt;
+          p.vx *= 0.97;
+        }
+
+        for (let i = emberParticles.length - 1; i >= 0; i--) {
+          const e = emberParticles[i];
+          e.life += dt;
+          if (e.life >= e.maxLife) {
+            emberParticles.splice(i, 1);
+            continue;
+          }
+          e.x += (e.vx + Math.sin(state.time * 4 + e.wobble) * 26) * dt;
+          e.y += e.vy * dt;
+          e.vy *= 0.992;
+        }
+
+        // Update snowfall (gentle drift, visible primarily in night transition & night)
+        for (const f of snowflakes) {
+          f.y += f.vy * dt;
+          f.x += (f.vx + Math.sin(state.time * 1.1 + f.swayPhase) * f.swayAmp) * dt;
+          if (f.y > VH + 10) {
+            f.y = -10;
+            f.x = Math.random() * VW;
+          }
+          if (f.x < -20) f.x = VW + 15;
+          if (f.x > VW + 20) f.x = -15;
+        }
+      }
+
+      // =========================================================================
+      // 7. RENDERING LAYERS (2.5D DEPTH)
+      // =========================================================================
+      function drawSky(nf) {
+        const grad = ctx.createLinearGradient(0, 0, 0, VH * 0.78);
+        grad.addColorStop(0, lerpRGB([158, 179, 198], [8, 13, 32], nf));
+        grad.addColorStop(0.55, lerpRGB([194, 210, 224], [20, 26, 58], nf));
+        grad.addColorStop(1, lerpRGB([224, 232, 239], [36, 40, 74], nf));
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, VW, VH);
+
+        // Soft winter daytime sun haze (fades out at night)
+        if (nf < 0.98) {
+          const sunAlpha = (1 - nf) * 0.38;
+          const sunGrad = ctx.createRadialGradient(420, 220, 20, 420, 220, 440);
+          sunGrad.addColorStop(0, `rgba(255, 252, 242, ${sunAlpha})`);
+          sunGrad.addColorStop(1, 'rgba(255, 252, 242, 0)');
+          ctx.fillStyle = sunGrad;
+          ctx.fillRect(0, 0, VW, VH * 0.75);
+        }
+
+        // Twinkling night stars
+        if (nf > 0.15) {
+          const starAlphaBase = smoothstep(clamp((nf - 0.15) / 0.85, 0, 1));
+          for (const s of stars) {
+            const twinkle = 0.45 + 0.55 * Math.sin(state.time * s.speed + s.phase);
+            ctx.fillStyle = `rgba(240, 246, 255, ${(starAlphaBase * twinkle * 0.9).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      function drawDistantHillsAndForest(nf) {
+        // Far snowy mountain ridge
+        ctx.fillStyle = lerpRGB([196, 210, 222], [26, 34, 58], nf);
+        ctx.beginPath();
+        ctx.moveTo(0, 620);
+        ctx.bezierCurveTo(320, 520, 560, 565, 860, 585);
+        ctx.bezierCurveTo(1180, 608, 1480, 515, VW, 575);
+        ctx.lineTo(VW, VH);
+        ctx.lineTo(0, VH);
+        ctx.closePath();
+        ctx.fill();
+
+        // Far misty pines
+        for (const t of farForest) {
+          drawBackgroundPine(t.x, t.y, t.s, nf, 0.72);
+        }
+
+        // Mid snowy hill
+        const midHillGrad = ctx.createLinearGradient(0, 575, 0, 760);
+        midHillGrad.addColorStop(0, lerpRGB([224, 234, 242], [35, 45, 72], nf));
+        midHillGrad.addColorStop(1, lerpRGB([205, 219, 232], [24, 32, 54], nf));
+        ctx.fillStyle = midHillGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, 645);
+        ctx.bezierCurveTo(380, 595, 760, 665, 1140, 625);
+        ctx.bezierCurveTo(1480, 588, 1740, 638, VW, 615);
+        ctx.lineTo(VW, VH);
+        ctx.lineTo(0, VH);
+        ctx.closePath();
+        ctx.fill();
+
+        // Mid-ground pines
+        for (const t of midForest) {
+          drawBackgroundPine(t.x, t.y, t.s, nf, 0.35);
+        }
+
+        // Cold winter mist band between forest and foreground
+        const mistGrad = ctx.createLinearGradient(0, 590, 0, 745);
+        mistGrad.addColorStop(0, lerpRGBA([222, 232, 240], [28, 36, 60], nf, 0, 0));
+        mistGrad.addColorStop(0.55, lerpRGBA([226, 235, 244], [28, 36, 60], nf, 0.42, 0.24));
+        mistGrad.addColorStop(1, lerpRGBA([226, 235, 244], [28, 36, 60], nf, 0, 0));
+        ctx.fillStyle = mistGrad;
+        ctx.fillRect(0, 590, VW, 155);
+      }
+
+      function drawBackgroundPine(x, y, s, nf, fogFactor) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(s, s);
+
+        const darkCol = lerpRGB(
+          [Math.round(lerp(56, 178, fogFactor)), Math.round(lerp(86, 198, fogFactor)), Math.round(lerp(88, 214, fogFactor))],
+          [Math.round(lerp(16, 30, fogFactor)), Math.round(lerp(28, 40, fogFactor)), Math.round(lerp(40, 64, fogFactor))],
+          nf
+        );
+        const snowCol = lerpRGBA(
+          [Math.round(lerp(236, 224, fogFactor)), Math.round(lerp(244, 234, fogFactor)), Math.round(lerp(252, 244, fogFactor))],
+          [Math.round(lerp(76, 48, fogFactor)), Math.round(lerp(92, 60, fogFactor)), Math.round(lerp(122, 86, fogFactor))],
+          nf,
+          lerp(0.58, 0.35, fogFactor),
+          lerp(0.45, 0.25, fogFactor)
+        );
+
+        // Organic feathery bough layers instead of rigid vector triangles
+        const layers = 7;
+        for (let i = 0; i < layers; i++) {
+          const f = i / (layers - 1);
+          const w = 7 + f * 38;
+          const top = -98 + f * 72;
+          const bot = top + 20 + f * 10;
+
+          ctx.fillStyle = darkCol;
+          ctx.beginPath();
+          ctx.moveTo(0, top);
+          ctx.quadraticCurveTo(-w * 0.45, lerp(top, bot, 0.55), -w, bot);
+          ctx.quadraticCurveTo(-w * 0.48, bot + 5, 0, bot - 2);
+          ctx.quadraticCurveTo(w * 0.48, bot + 5, w, bot);
+          ctx.quadraticCurveTo(w * 0.45, lerp(top, bot, 0.55), 0, top);
+          ctx.closePath();
+          ctx.fill();
+
+          // Soft snow resting on upper bough shoulders
+          ctx.fillStyle = snowCol;
+          ctx.beginPath();
+          ctx.moveTo(0, top + 1);
+          ctx.quadraticCurveTo(-w * 0.4, lerp(top, bot, 0.5), -w * 0.78, lerp(top, bot, 0.82));
+          ctx.quadraticCurveTo(-w * 0.35, lerp(top, bot, 0.68), 0, lerp(top, bot, 0.52));
+          ctx.quadraticCurveTo(w * 0.35, lerp(top, bot, 0.68), w * 0.78, lerp(top, bot, 0.82));
+          ctx.quadraticCurveTo(w * 0.4, lerp(top, bot, 0.5), 0, top + 1);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawSnowGround(nf, fireGlow) {
+        const groundGrad = ctx.createLinearGradient(0, 690, 0, VH);
+        groundGrad.addColorStop(0, lerpRGB([234, 242, 248], [34, 44, 70], nf));
+        groundGrad.addColorStop(0.45, lerpRGB([244, 248, 252], [28, 36, 58], nf));
+        groundGrad.addColorStop(1, lerpRGB([218, 228, 238], [18, 24, 42], nf));
+
+        ctx.fillStyle = groundGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, 725);
+        ctx.bezierCurveTo(420, 692, 960, 718, 1460, 695);
+        ctx.bezierCurveTo(1700, 684, 1840, 705, VW, 700);
+        ctx.lineTo(VW, VH);
+        ctx.lineTo(0, VH);
+        ctx.closePath();
+        ctx.fill();
+
+        // Realistic soft feathered contact shadow beneath the wide pine skirt (like reference photo)
+        const shOuter = ctx.createRadialGradient(TREE.x, 868, 30, TREE.x, 868, 345);
+        shOuter.addColorStop(0, lerpRGBA([38, 56, 68], [4, 8, 18], nf, 0.56, 0.78));
+        shOuter.addColorStop(0.52, lerpRGBA([96, 120, 142], [10, 16, 32], nf, 0.34, 0.48));
+        shOuter.addColorStop(1, lerpRGBA([186, 204, 222], [14, 20, 38], nf, 0, 0));
+        ctx.save();
+        ctx.translate(TREE.x, 870);
+        ctx.scale(1, 0.14);
+        ctx.fillStyle = shOuter;
+        ctx.beginPath();
+        ctx.arc(0, 0, 345, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Steady warm orange firelight cast onto the snow (feathered smoothly to zero in perspective)
+        if (fireGlow > 0.01) {
+          const radius = 430;
+          ctx.save();
+          ctx.translate(FIRE_POS.x, FIRE_POS.y + 18);
+          ctx.scale(1, 0.42);
+          const glow = ctx.createRadialGradient(0, 0, 14, 0, 0, radius);
+          glow.addColorStop(0, `rgba(255, 162, 56, ${(0.58 * fireGlow).toFixed(3)})`);
+          glow.addColorStop(0.45, `rgba(235, 102, 28, ${(0.24 * fireGlow).toFixed(3)})`);
+          glow.addColorStop(0.78, `rgba(210, 78, 18, ${(0.08 * fireGlow).toFixed(3)})`);
+          glow.addColorStop(1, 'rgba(210, 78, 18, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(0, 0, radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function drawChristmasTree(nf, fireGlow) {
+        // Composite supersampled 3D botanical spruce canvases (Day <-> Night + Firelight needle rim)
+        if (nf < 0.999) {
+          ctx.save();
+          ctx.globalAlpha = 1 - nf;
+          ctx.drawImage(treeLayers.dayBack, TREE_ANCHOR_X, TREE_ANCHOR_Y, TREE_CANVAS_W, TREE_CANVAS_H);
+          ctx.restore();
+        }
+        if (nf > 0.001) {
+          ctx.save();
+          ctx.globalAlpha = nf;
+          ctx.drawImage(treeLayers.nightBack, TREE_ANCHOR_X, TREE_ANCHOR_Y, TREE_CANVAS_W, TREE_CANVAS_H);
+          ctx.restore();
+        }
+        if (treeLayers.fireBack && fireGlow > 0.015) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          ctx.globalAlpha = clamp(fireGlow * 0.92, 0, 1);
+          ctx.drawImage(treeLayers.fireBack, TREE_ANCHOR_X, TREE_ANCHOR_Y, TREE_CANVAS_W, TREE_CANVAS_H);
+          ctx.restore();
+        }
+      }
+
+      function drawForegroundPineWisps(nf) {
+        if (!treeLayers.dayFront) return;
+        // Front-most pine needle shoots subtly overlapping wires & recessed ornament threads
+        if (nf < 0.999) {
+          ctx.save();
+          ctx.globalAlpha = (1 - nf) * 0.92;
+          ctx.drawImage(treeLayers.dayFront, TREE_ANCHOR_X, TREE_ANCHOR_Y, TREE_CANVAS_W, TREE_CANVAS_H);
+          ctx.restore();
+        }
+        if (nf > 0.001) {
+          ctx.save();
+          ctx.globalAlpha = nf * 0.92;
+          ctx.drawImage(treeLayers.nightFront, TREE_ANCHOR_X, TREE_ANCHOR_Y, TREE_CANVAS_W, TREE_CANVAS_H);
+          ctx.restore();
+        }
+      }
+
+      function drawTreeGarlandsAndLights(nf) {
+        // Fine copper/dark-pine fairy light wire nestled into boughs
+        ctx.strokeStyle = lerpRGBA([72, 66, 44], [34, 32, 24], nf, 0.72, 0.65);
+        ctx.lineWidth = 1.4;
+        for (const g of garlands) {
+          ctx.beginPath();
+          ctx.moveTo(g.x1, g.y1);
+          ctx.quadraticCurveTo(g.cx, g.cy, g.x2, g.y2);
+          ctx.stroke();
+        }
+
+        const sweep = state.lightStartMs == null ? -1 : (performance.now() - state.lightStartMs) / 3000;
+        const treeH = TREE.baseY - TREE.topY;
+
+        for (const b of lightBulbs) {
+          const h = (TREE.baseY - b.y) / treeH; // 0 = bottom, 1 = top
+          const lightOn = sweep < 0 ? 0 : smoothstep(clamp((sweep - h) / 0.1, 0, 1));
+
+          // Miniature dark metallic socket
+          ctx.fillStyle = lerpRGB([38, 46, 40], [18, 22, 20], nf);
+          ctx.fillRect(b.x - 1.6, b.y - 4.2, 3.2, 3.2);
+
+          if (lightOn <= 0.02) {
+            // OFF state: realistic tiny tinted glass fairy bulb
+            const [r, g, bl] = b.color;
+            ctx.fillStyle = `rgba(${Math.round(r * 0.24)}, ${Math.round(g * 0.24)}, ${Math.round(bl * 0.24)}, 0.88)`;
+            ctx.beginPath();
+            ctx.ellipse(b.x, b.y + 0.8, 2.8, 3.8, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
+            ctx.beginPath();
+            ctx.arc(b.x - 0.9, b.y - 0.4, 0.9, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // ON state: warm incandescent bloom illuminating surrounding pine needles
+            const pulse = 0.58 + 0.42 * Math.sin(state.time * b.speed + b.phase);
+            const intensity = lightOn * (0.42 + 0.58 * pulse);
+            const [r, g, bl] = b.color;
+
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            const haloR = 26 * (0.7 + 0.3 * pulse);
+            const halo = ctx.createRadialGradient(b.x, b.y + 1, 0.5, b.x, b.y + 1, haloR);
+            halo.addColorStop(0, `rgba(255, 250, 235, ${(0.92 * intensity).toFixed(3)})`);
+            halo.addColorStop(0.22, `rgba(${r}, ${g}, ${bl}, ${(0.72 * intensity).toFixed(3)})`);
+            halo.addColorStop(0.55, `rgba(${r}, ${g}, ${bl}, ${(0.22 * intensity).toFixed(3)})`);
+            halo.addColorStop(1, `rgba(${r}, ${g}, ${bl}, 0)`);
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(b.x, b.y + 1, haloR, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // Bright filament core
+            ctx.fillStyle = '#fffdf5';
+            ctx.beginPath();
+            ctx.ellipse(b.x, b.y + 0.9, 2.5, 3.3, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      function drawOrnaments(nf, fireGlow) {
+        const sweep = state.lightStartMs == null ? -1 : (performance.now() - state.lightStartMs) / 3000;
+        const treeH = TREE.baseY - TREE.topY;
+
+        for (const o of ornaments) {
+          // 1. Deep contact shadow nestled onto pine needles behind the bauble
+          const shGrad = ctx.createRadialGradient(o.x + 2, o.y + 3, o.r * 0.2, o.x + 2, o.y + 4, o.r * 1.45);
+          shGrad.addColorStop(0, 'rgba(2, 10, 4, 0.62)');
+          shGrad.addColorStop(0.6, 'rgba(2, 10, 4, 0.24)');
+          shGrad.addColorStop(1, 'rgba(2, 10, 4, 0)');
+          ctx.fillStyle = shGrad;
+          ctx.beginPath();
+          ctx.arc(o.x + 2, o.y + 4, o.r * 1.45, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 2. Thin metallic hanging thread disappearing up into the pine bough
+          const capRingY = o.y - o.r * 1.28;
+          ctx.strokeStyle = lerpRGBA([215, 222, 232], [110, 120, 138], nf, 0.85, 0.65);
+          ctx.lineWidth = 1.05;
+          ctx.beginPath();
+          ctx.moveTo(o.x, Math.min(o.anchorY, capRingY - 3));
+          ctx.lineTo(o.x, capRingY);
+          ctx.stroke();
+
+          // 3. Draw high-res 3D lacquered glass bauble sprite
+          const sp = o.sprite;
+          const scale = o.r / sp.R;
+          const drawW = sp.canvas.width * scale;
+          const drawH = sp.canvas.height * scale;
+          const dx = o.x - sp.cx * scale;
+          const dy = o.y - sp.cy * scale;
+
+          ctx.drawImage(sp.canvas, dx, dy, drawW, drawH);
+
+          // 4. Natural nighttime ambient dimming (while keeping glossy highlights & fairy reflections)
+          if (nf > 0.01) {
+            ctx.save();
+            ctx.fillStyle = `rgba(6, 12, 26, ${(nf * 0.34).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // 5. Dynamic warm fairy-light & campfire specular glints on the curved glass surface
+          const h = (TREE.baseY - o.y) / treeH;
+          const localLightOn = sweep < 0 ? 0 : smoothstep(clamp((sweep - h) / 0.12, 0, 1));
+          if (localLightOn > 0.03 || fireGlow > 0.03) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+
+            if (localLightOn > 0.03) {
+              const twinkle = 0.45 + 0.55 * Math.sin(state.time * 2.5 + o.phase);
+              const glintA = localLightOn * twinkle * 0.72;
+              const glint = ctx.createRadialGradient(
+                o.x + o.r * 0.32, o.y - o.r * 0.22, 0.5,
+                o.x + o.r * 0.32, o.y - o.r * 0.22, o.r * 0.55
+              );
+              glint.addColorStop(0, `rgba(255, 244, 196, ${glintA.toFixed(3)})`);
+              glint.addColorStop(0.45, `rgba(255, 195, 95, ${(glintA * 0.45).toFixed(3)})`);
+              glint.addColorStop(1, 'rgba(255, 180, 70, 0)');
+              ctx.fillStyle = glint;
+              ctx.beginPath();
+              ctx.arc(o.x + o.r * 0.32, o.y - o.r * 0.22, o.r * 0.55, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            if (fireGlow > 0.03 && o.x > TREE.x - 80 && o.y > TREE.topY + 260) {
+              const fireRimA = fireGlow * 0.42;
+              const fg = ctx.createRadialGradient(
+                o.x + o.r * 0.48, o.y + o.r * 0.38, 0.5,
+                o.x + o.r * 0.42, o.y + o.r * 0.34, o.r * 0.62
+              );
+              fg.addColorStop(0, `rgba(255, 165, 68, ${fireRimA.toFixed(3)})`);
+              fg.addColorStop(1, 'rgba(255, 110, 30, 0)');
+              ctx.fillStyle = fg;
+              ctx.beginPath();
+              ctx.arc(o.x + o.r * 0.42, o.y + o.r * 0.34, o.r * 0.62, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            ctx.restore();
+          }
+        }
+      }
+
+      function drawTreeTopStar(nf) {
+        const sx = TREE.x;
+        const sy = TREE.topY - 22;
+        const outerR = 48;
+        const innerR = 19.5;
+        const starSweep = state.lightStartMs == null ? -1 : (performance.now() - state.lightStartMs) / 3000;
+        const glowOn = starSweep < 0 ? 0 : smoothstep(clamp((starSweep - 0.94) / 0.14, 0, 1));
+        const pulse = 0.88 + 0.12 * Math.sin(state.time * 2.6);
+
+        // 1. Soft 3D drop shadow onto top pine spire behind lower star rays
+        const shGrad = ctx.createRadialGradient(sx + 3, sy + 18, 4, sx + 3, sy + 20, 44);
+        shGrad.addColorStop(0, 'rgba(3, 12, 5, 0.55)');
+        shGrad.addColorStop(0.6, 'rgba(3, 12, 5, 0.22)');
+        shGrad.addColorStop(1, 'rgba(3, 12, 5, 0)');
+        ctx.fillStyle = shGrad;
+        ctx.beginPath();
+        ctx.arc(sx + 3, sy + 20, 44, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 2. Gleaming 3D tapered gold finial mount gripping the top pine shoot
+        const mountX = sx - 6.5;
+        const mountY = sy + 14;
+        const mountW = 13;
+        const mountH = 24;
+        const mountGrad = ctx.createLinearGradient(mountX, 0, mountX + mountW, 0);
+        mountGrad.addColorStop(0, '#784e08');
+        mountGrad.addColorStop(0.28, '#fff099');
+        mountGrad.addColorStop(0.55, '#d4941a');
+        mountGrad.addColorStop(0.8, '#ffe680');
+        mountGrad.addColorStop(1, '#5c3904');
+        ctx.fillStyle = mountGrad;
+        ctx.beginPath();
+        ctx.moveTo(sx - 4.2, mountY);
+        ctx.lineTo(sx - 6.8, mountY + mountH);
+        ctx.quadraticCurveTo(sx, mountY + mountH + 3, sx + 6.8, mountY + mountH);
+        ctx.lineTo(sx + 4.2, mountY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Metallic coil rings on finial mount
+        ctx.strokeStyle = 'rgba(92, 56, 4, 0.55)';
+        ctx.lineWidth = 1.1;
+        for (let r = 0; r < 3; r++) {
+          const ry = mountY + 8 + r * 5;
+          ctx.beginPath();
+          ctx.moveTo(sx - 5.5, ry);
+          ctx.quadraticCurveTo(sx, ry + 1.8, sx + 5.5, ry);
+          ctx.stroke();
+        }
+
+        // 3. Radiant golden aura & soft light beams when lit (ON)
+        if (glowOn > 0.02) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+
+          // Broad warm golden halo illuminating night sky & top pine needles
+          const outerHaloR = 165 * pulse;
+          const halo = ctx.createRadialGradient(sx, sy, 6, sx, sy, outerHaloR);
+          halo.addColorStop(0, `rgba(255, 252, 210, ${(0.96 * glowOn * pulse).toFixed(3)})`);
+          halo.addColorStop(0.24, `rgba(255, 214, 88, ${(0.62 * glowOn * pulse).toFixed(3)})`);
+          halo.addColorStop(0.58, `rgba(245, 172, 38, ${(0.22 * glowOn * pulse).toFixed(3)})`);
+          halo.addColorStop(1, 'rgba(245, 160, 25, 0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(sx, sy, outerHaloR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Soft 4-point celestial gleam rays
+          const rayAngles = [0, Math.PI * 0.5, Math.PI * 0.25, -Math.PI * 0.25];
+          rayAngles.forEach((ang, idx) => {
+            const rLen = (idx < 2 ? 115 : 78) * pulse;
+            const rW = idx < 2 ? 7 : 4.5;
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.rotate(ang);
+            const rg = ctx.createLinearGradient(-rLen, 0, rLen, 0);
+            rg.addColorStop(0, 'rgba(255, 235, 150, 0)');
+            rg.addColorStop(0.5, `rgba(255, 248, 200, ${(0.42 * glowOn * pulse).toFixed(3)})`);
+            rg.addColorStop(1, 'rgba(255, 235, 150, 0)');
+            ctx.fillStyle = rg;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, rLen, rW, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          });
+
+          ctx.restore();
+        }
+
+        // 4. High-gloss 3D 24K Gold Beveled Star (10 pyramidal metallic-gradient facets)
+        ctx.save();
+        ctx.translate(sx, sy);
+        // Slightly offset 3D apex gives realistic sculptural relief
+        const apexX = -1.6;
+        const apexY = -2.0;
+
+        const pts = [];
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const a = (i * Math.PI) / 5 - Math.PI / 2;
+          pts.push({ x: Math.cos(a) * r, y: Math.sin(a) * r });
+        }
+
+        // Rich 24K polished gold palette per facet: [innerColor, midColor, outerColor]
+        // Alternates bright mirror-sunlit gold faces with deep warm amber-bronze faces for strong 3D pop
+        const facetGoldProfiles = [
+          { hi: [255, 253, 218], mid: [255, 215, 78],  lo: [226, 164, 28] }, // 0: top-right left-half (brightest)
+          { hi: [218, 156, 28],  mid: [158, 102, 12],  lo: [108, 66, 6]   }, // 1: top-right shadow bevel
+          { hi: [255, 244, 178], mid: [246, 192, 54],  lo: [198, 136, 20] }, // 2: right upper face (gleaming)
+          { hi: [192, 132, 20],  mid: [134, 84, 10],   lo: [92, 54, 5]    }, // 3: right lower shadow bevel
+          { hi: [248, 206, 82],  mid: [212, 152, 28],  lo: [162, 104, 14] }, // 4: bottom-right inner face
+          { hi: [232, 176, 48],  mid: [184, 126, 20],  lo: [132, 82, 10]  }, // 5: bottom-right outer face
+          { hi: [186, 128, 18],  mid: [138, 88, 10],   lo: [96, 58, 6]    }, // 6: bottom-left underside shadow
+          { hi: [255, 246, 185], mid: [248, 198, 62],  lo: [204, 144, 22] }, // 7: bottom-left sunlit upper face
+          { hi: [212, 154, 28],  mid: [162, 108, 14],  lo: [118, 74, 8]   }, // 8: left lower bevel
+          { hi: [255, 255, 232], mid: [255, 222, 92],  lo: [234, 174, 34] }  // 9: top-left prime specular face!
+        ];
+
+        const nightDim = lerp(1.0, 0.68, nf * (1 - glowOn));
+        const litBoost = glowOn * 0.38;
+
+        function goldStop(rgb) {
+          const r = clamp(Math.round(rgb[0] * nightDim + (255 - rgb[0]) * litBoost), 0, 255);
+          const g = clamp(Math.round(rgb[1] * nightDim + (248 - rgb[1]) * litBoost), 0, 255);
+          const b = clamp(Math.round(rgb[2] * nightDim + (195 - rgb[2]) * litBoost), 0, 255);
+          return `rgb(${r},${g},${b})`;
+        }
+
+        for (let i = 0; i < 10; i++) {
+          const p1 = pts[i];
+          const p2 = pts[(i + 1) % 10];
+          const prof = facetGoldProfiles[i];
+          const midX = (p1.x + p2.x) * 0.5;
+          const midY = (p1.y + p2.y) * 0.5;
+
+          const fg = ctx.createLinearGradient(apexX, apexY, midX, midY);
+          fg.addColorStop(0, goldStop(prof.hi));
+          fg.addColorStop(0.52, goldStop(prof.mid));
+          fg.addColorStop(1, goldStop(prof.lo));
+
+          ctx.fillStyle = fg;
+          ctx.beginPath();
+          ctx.moveTo(apexX, apexY);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Crisp 3D metallic ridge highlights from central peak to all 5 star tips
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 10; i += 2) {
+          const tip = pts[i];
+          const rg = ctx.createLinearGradient(apexX, apexY, tip.x, tip.y);
+          rg.addColorStop(0, `rgba(255, 255, 240, ${lerp(0.88, 0.98, glowOn).toFixed(2)})`);
+          rg.addColorStop(0.65, `rgba(255, 232, 140, ${lerp(0.55, 0.85, glowOn).toFixed(2)})`);
+          rg.addColorStop(1, 'rgba(255, 215, 90, 0.2)');
+          ctx.strokeStyle = rg;
+          ctx.lineWidth = 1.45;
+          ctx.beginPath();
+          ctx.moveTo(apexX, apexY);
+          ctx.lineTo(tip.x, tip.y);
+          ctx.stroke();
+        }
+
+        // Subtle outer rim metallic edge definition
+        ctx.strokeStyle = lerpRGBA([145, 94, 12], [255, 242, 168], glowOn, 0.55, 0.85);
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          if (i === 0) ctx.moveTo(pts[i].x, pts[i].y);
+          else ctx.lineTo(pts[i].x, pts[i].y);
+        }
+        ctx.closePath();
+        ctx.stroke();
+
+        // Daytime & nighttime polished-gold specular glint near central apex
+        const sheen = 0.75 + 0.25 * Math.sin(state.time * 2.1);
+        const glintGrad = ctx.createRadialGradient(apexX - 3, apexY - 3, 0.5, apexX - 3, apexY - 3, 14);
+        glintGrad.addColorStop(0, `rgba(255, 255, 250, ${(0.92 * sheen).toFixed(2)})`);
+        glintGrad.addColorStop(0.4, `rgba(255, 240, 165, ${(0.42 * sheen).toFixed(2)})`);
+        glintGrad.addColorStop(1, 'rgba(255, 225, 110, 0)');
+        ctx.fillStyle = glintGrad;
+        ctx.beginPath();
+        ctx.arc(apexX - 3, apexY - 3, 14, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawSnowPatchesOnRect(x, y, w, nf, seedVal) {
+        const r = mulberry32(seedVal);
+        ctx.fillStyle = lerpRGB([245, 250, 255], [140, 152, 180], nf);
+        for (let i = 0; i < 5; i++) {
+          const px = x + r() * (w - 14) + 7;
+          const pw = 8 + r() * 16;
+          const ph = 3 + r() * 4;
+          ctx.beginPath();
+          ctx.ellipse(px, y + 1, pw, ph, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawGiftBox(x, y, w, h, boxColor, ribbonColor, nf, fireGlow, seedVal) {
+        // Soft ground shadow
+        ctx.fillStyle = lerpRGBA([140, 160, 185], [10, 14, 28], nf, 0.35, 0.55);
+        ctx.beginPath();
+        ctx.ellipse(x + w * 0.5, y + h + 3, w * 0.56, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Box body
+        const grad = ctx.createLinearGradient(x, y, x + w, y + h);
+        grad.addColorStop(0, lerpRGB(boxColor.light, boxColor.night, nf));
+        grad.addColorStop(1, lerpRGB(boxColor.dark, boxColor.nightDark, nf));
+        ctx.fillStyle = grad;
+        ctx.fillRect(x, y, w, h);
+
+        // Lid overhang
+        ctx.fillStyle = lerpRGB(boxColor.light, boxColor.night, nf);
+        ctx.fillRect(x - 3, y - 6, w + 6, 11);
+        ctx.fillStyle = 'rgba(0,0,0,0.16)';
+        ctx.fillRect(x, y + 5, w, 3);
+
+        // Vertical & horizontal ribbon
+        const ribCol = lerpRGB(ribbonColor.day, ribbonColor.night, nf);
+        ctx.fillStyle = ribCol;
+        ctx.fillRect(x + w * 0.5 - 5, y - 6, 10, h + 6);
+        ctx.fillRect(x, y + h * 0.45, w, 8);
+
+        // Ribbon bow
+        ctx.beginPath();
+        ctx.ellipse(x + w * 0.5 - 10, y - 10, 9, 5, -0.35, 0, Math.PI * 2);
+        ctx.ellipse(x + w * 0.5 + 10, y - 10, 9, 5, 0.35, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Warm firelight reflection on gift side facing fire
+        if (fireGlow > 0.02) {
+          const warm = ctx.createLinearGradient(x, y, x + w, y);
+          warm.addColorStop(0, 'rgba(255, 140, 40, 0)');
+          warm.addColorStop(1, `rgba(255, 140, 40, ${(0.28 * fireGlow).toFixed(3)})`);
+          ctx.fillStyle = warm;
+          ctx.fillRect(x, y - 6, w, h + 6);
+        }
+
+        // Light dusting of snow on top
+        drawSnowPatchesOnRect(x, y - 6, w, nf, seedVal);
+      }
+
+      function drawRedGiftSack(x, y, nf, fireGlow) {
+        // Shadow
+        ctx.fillStyle = lerpRGBA([140, 160, 185], [10, 14, 28], nf, 0.38, 0.55);
+        ctx.beginPath();
+        ctx.ellipse(x, y + 48, 52, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Plump red sack body
+        const sackGrad = ctx.createRadialGradient(x - 14, y - 10, 10, x, y + 10, 62);
+        sackGrad.addColorStop(0, lerpRGB([224, 52, 62], [148, 28, 38], nf));
+        sackGrad.addColorStop(0.65, lerpRGB([178, 28, 38], [102, 16, 24], nf));
+        sackGrad.addColorStop(1, lerpRGB([120, 14, 24], [58, 8, 14], nf));
+
+        ctx.fillStyle = sackGrad;
+        ctx.beginPath();
+        ctx.moveTo(x - 22, y - 34);
+        ctx.bezierCurveTo(x - 54, y - 8, x - 52, y + 46, x, y + 48);
+        ctx.bezierCurveTo(x + 52, y + 46, x + 54, y - 8, x + 22, y - 34);
+        ctx.closePath();
+        ctx.fill();
+
+        // Ruffled sack top
+        ctx.fillStyle = lerpRGB([192, 36, 46], [116, 22, 30], nf);
+        ctx.beginPath();
+        ctx.moveTo(x - 20, y - 32);
+        ctx.lineTo(x - 28, y - 54);
+        ctx.quadraticCurveTo(x - 10, y - 48, x, y - 58);
+        ctx.quadraticCurveTo(x + 12, y - 48, x + 28, y - 54);
+        ctx.lineTo(x + 20, y - 32);
+        ctx.closePath();
+        ctx.fill();
+
+        // Golden tie rope
+        ctx.strokeStyle = lerpRGB([230, 184, 62], [160, 120, 36], nf);
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(x - 22, y - 33);
+        ctx.quadraticCurveTo(x, y - 28, x + 22, y - 33);
+        ctx.stroke();
+
+        // Firelight highlight on right edge
+        if (fireGlow > 0.02) {
+          const glow = ctx.createRadialGradient(x + 36, y + 10, 4, x + 26, y + 10, 52);
+          glow.addColorStop(0, `rgba(255, 145, 45, ${(0.34 * fireGlow).toFixed(3)})`);
+          glow.addColorStop(1, 'rgba(255, 145, 45, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(x + 16, y + 10, 46, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Snow patches on sack shoulders
+        drawSnowPatchesOnRect(x - 36, y - 16, 72, nf, 991);
+      }
+
+      function drawGifts(nf, fireGlow) {
+        // Large red gift sack sitting in the snow in front of the lower pine boughs
+        drawRedGiftSack(TREE.x - 122, 858, nf, fireGlow);
+
+        // Gift boxes nestled around the tree base
+        drawGiftBox(
+          TREE.x - 232, 858, 68, 52,
+          { light: [42, 138, 82], dark: [20, 78, 42], night: [22, 74, 48], nightDark: [10, 38, 22] },
+          { day: [232, 184, 56], night: [186, 140, 36] },
+          nf, fireGlow, 101
+        );
+        drawGiftBox(
+          TREE.x - 52, 864, 76, 48,
+          { light: [228, 174, 48], dark: [168, 114, 18], night: [148, 106, 28], nightDark: [84, 56, 12] },
+          { day: [198, 34, 46], night: [145, 22, 32] },
+          nf, fireGlow, 202
+        );
+        drawGiftBox(
+          TREE.x + 40, 850, 62, 62,
+          { light: [204, 44, 54], dark: [134, 18, 28], night: [128, 24, 34], nightDark: [72, 10, 16] },
+          { day: [245, 248, 252], night: [175, 185, 205] },
+          nf, fireGlow, 303
+        );
+        drawGiftBox(
+          TREE.x + 118, 870, 56, 42,
+          { light: [56, 122, 198], dark: [26, 68, 132], night: [28, 66, 120], nightDark: [14, 34, 70] },
+          { day: [236, 188, 64], night: [185, 140, 42] },
+          nf, fireGlow, 404
+        );
+      }
+
+      function drawFirewoodAndCampfire(nf, fireGlow) {
+        const fx = FIRE_POS.x;
+        const fy = FIRE_POS.y;
+
+        // Snow depression / dark ash ring under logs
+        ctx.fillStyle = lerpRGBA([145, 162, 182], [18, 20, 30], nf, 0.35, 0.72);
+        ctx.beginPath();
+        ctx.ellipse(fx, fy + 22, 68, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crossed firewood logs
+        const logs = [
+          { x: fx - 12, y: fy + 10, w: 88, h: 17, angle: -0.34 },
+          { x: fx + 10, y: fy + 10, w: 88, h: 17, angle: 0.32 },
+          { x: fx - 2,  y: fy + 16, w: 94, h: 18, angle: 0.05 },
+          { x: fx + 2,  y: fy + 2,  w: 76, h: 15, angle: -0.68 }
+        ];
+
+        for (const log of logs) {
+          ctx.save();
+          ctx.translate(log.x, log.y);
+          ctx.rotate(log.angle);
+
+          const barkGrad = ctx.createLinearGradient(0, -log.h * 0.5, 0, log.h * 0.5);
+          barkGrad.addColorStop(0, lerpRGB([112, 74, 46], [56, 32, 18], nf));
+          barkGrad.addColorStop(0.55, lerpRGB([86, 54, 32], [38, 20, 12], nf));
+          barkGrad.addColorStop(1, lerpRGB([54, 34, 20], [22, 10, 6], nf));
+          ctx.fillStyle = barkGrad;
+          ctx.beginPath();
+          ctx.roundRect(-log.w * 0.5, -log.h * 0.5, log.w, log.h, 6);
+          ctx.fill();
+
+          // Cut wood end-grain
+          ctx.fillStyle = lerpRGB([188, 148, 104], [110, 74, 44], nf);
+          ctx.beginPath();
+          ctx.ellipse(log.w * 0.5 - 2, 0, 4.5, log.h * 0.45, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Thin snow resting on logs (melts away as fire ignites)
+          const snowRemain = clamp(1 - nf * 1.6, 0, 1);
+          if (snowRemain > 0.03) {
+            ctx.fillStyle = `rgba(242, 248, 255, ${(0.88 * snowRemain).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.ellipse(-6, -log.h * 0.42, log.w * 0.28, 3.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.restore();
+        }
+
+        // Fire particles (additive glow)
+        if (fireParticles.length > 0) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+
+          for (const p of fireParticles) {
+            const t = p.life / p.maxLife;
+            const alpha = (1 - t) * (1 - t) * 0.65 * state.fireIntensity;
+            const r = p.size * (1 - t * 0.65);
+
+            // Color shifts yellow -> orange -> deep red as it rises
+            const red = 255;
+            const green = Math.round(lerp(220, 58, t));
+            const blue = Math.round(lerp(80, 10, t));
+
+            const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+            grad.addColorStop(0, `rgba(${red}, ${green}, ${blue}, ${alpha.toFixed(3)})`);
+            grad.addColorStop(0.55, `rgba(255, ${Math.round(green * 0.6)}, 10, ${(alpha * 0.55).toFixed(3)})`);
+            grad.addColorStop(1, 'rgba(255, 60, 0, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Rising embers
+          for (const e of emberParticles) {
+            const t = e.life / e.maxLife;
+            const alpha = (1 - t) * 0.9 * state.fireIntensity;
+            ctx.fillStyle = `rgba(255, 200, 95, ${alpha.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(e.x, e.y, e.size * (1 - t * 0.4), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.restore();
+        }
+      }
+
+      function drawSnowfall(nf) {
+        const snowAlphaScale = smoothstep(clamp((nf - 0.12) / 0.7, 0, 1));
+        if (snowAlphaScale <= 0.01) return;
+
+        for (const f of snowflakes) {
+          const a = f.alpha * snowAlphaScale;
+          ctx.fillStyle = `rgba(240, 248, 255, ${a.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // =========================================================================
+      // 8. MAIN ANIMATION LOOP
+      // =========================================================================
+      let lastTs = performance.now();
+
+      function frame(ts) {
+        if (gallery.closed) return;
+        if (gallery.active) {
+          gallery.render(ts);
+          lastTs = ts;
+          requestAnimationFrame(frame);
+          return;
+        }
+        const dt = Math.min((ts - lastTs) / 1000, 0.05);
+        lastTs = ts;
+        state.time += dt;
+
+        // Smooth day <-> night transition (~1.8s)
+        const dir = state.isNightTarget ? 1 : -1;
+        state.nightFactor = clamp(
+          state.nightFactor + (dir * dt) / state.transitionDuration,
+          0,
+          1
+        );
+        const nf = smoothstep(state.nightFactor);
+
+        updateParticles(dt);
+
+        // Clear & apply responsive 1920x1080 transform
+        ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+        ctx.clearRect(0, 0, view.width, view.height);
+        ctx.translate(view.offsetX, view.offsetY);
+        ctx.scale(view.scale, view.scale);
+
+        // Render 2.5D layers back-to-front
+        drawSky(nf);
+        drawDistantHillsAndForest(nf);
+        drawSnowGround(nf, state.fireIntensity);
+        drawChristmasTree(nf, state.fireIntensity);
+        drawTreeGarlandsAndLights(nf);
+        drawOrnaments(nf, state.fireIntensity);
+        drawForegroundPineWisps(nf);
+        drawTreeTopStar(nf);
+        drawGifts(nf, state.fireIntensity);
+        drawFirewoodAndCampfire(nf, state.fireIntensity);
+        drawSnowfall(nf);
+
+        requestAnimationFrame(frame);
+      }
+
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
