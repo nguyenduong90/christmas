@@ -139,7 +139,7 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
 name = "christmas_wallpaper"
-version = "1.0.0"
+version = "1.2.1"
 dependencies = [
  "raw-window-handle",
  "windows-sys 0.59.0",

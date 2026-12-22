@@ -1,10 +1,10 @@
 [package]
 name = "christmas_wallpaper"
-version = "1.0.0"
+version = "1.2.1"
 edition = "2021"
 
 [[bin]]
-name = "ChristmasWallpaper"
+name = "Noel"
 path = "src/main.rs"
 
 [dependencies]

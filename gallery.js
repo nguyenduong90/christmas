@@ -2,11 +2,11 @@
 function createGallery(c, state, audio) {
   'use strict';
   const scenes = [
-    ['Thông xanh ban ngày'],
-    ['Thông xanh ban đêm'],
+    ['Cây thông Giáng sinh'],
     ['Người tuyết bên hiên', 'beautiful-snowman-winter-landscape.jpg', snowman],
     ['Giáng sinh bên hồ', 'christmas-celebration-with-decorated-tree.jpg', lake],
     ['Quà dưới tán thông', 'gift-boxes-still-life.jpg', gifts],
+    ['Đêm Bethlehem', 'bethlehem.webp', bethlehem],
   ];
   const byId = id => document.getElementById(id);
   const dock = byId('controlDock');
@@ -36,27 +36,21 @@ function createGallery(c, state, audio) {
   updateCounter();
   function select(i, img) {
     if (requested !== i || closed) return;
-    const wasPhoto = Boolean(photo);
     current = i;
     photo = img;
     t = last = strength = 0;
     dirty = true;
-    if (!photo) {
-      if (wasPhoto) {
-        state.nightFactor = i;
-        state.fireIntensity = i;
-      }
-      window.setNightMode(i === 1);
-    } else {
-      state.nightFactor = 0;
-    }
+    // Navigation never enables audio or starts effects.
+    state.nightFactor = !photo && state.isNightTarget ? 1 : 0;
+    state.treeDirty = true;
+    state.fireIntensity = 0;
+    state.lightStartMs = state.isNightTarget ? performance.now() : null;
     fireVolume();
     updateCounter();
     notify(scenes[i][0]);
   }
-  // Native photo IDs start at 1, after the two tree presets.
-  window.receiveScene = (photoId, src) => {
-    const id = photoId + 1;
+  // Scene 0 is the tree. Each photo uses the same ID as its native asset.
+  window.receiveScene = (id, src) => {
     if (id !== requested || closed) return;
     const img = new Image();
     img.onload = () => {
@@ -66,15 +60,17 @@ function createGallery(c, state, audio) {
       select(id, img);
     };
     img.onerror = () => {
-      if (requested === id) notify('Không tải được ảnh. Hãy thử nền tiếp theo.', 3000);
+      if (requested === id) {
+        notify('Không tải được ảnh. Hãy thử nền tiếp theo.', 3000);
+      }
     };
     img.src = src;
   };
   function change(step) {
     requested = (requested + scenes.length + step) % scenes.length;
-    if (requested < 2 || cache.has(requested)) select(requested, cache.get(requested));
-    else if (host) host.postMessage('photo:' + (requested - 1));
-    else window.receiveScene(requested - 1, 'gallery/' + scenes[requested][1]);
+    if (requested === 0 || cache.has(requested)) select(requested, cache.get(requested));
+    else if (host) host.postMessage('photo:' + requested);
+    else window.receiveScene(requested, 'gallery/' + scenes[requested][1]);
   }
   byId('nextScene').onclick = () => change(1);
   byId('quit').onclick = () => {
@@ -84,6 +80,7 @@ function createGallery(c, state, audio) {
       host.postMessage('exit');
     } else {
       requested = 0;
+      window.setNightMode(false);
       select(0);
       window.close();
       notify('Đã về nền đầu tiên. Nhấn Ctrl + W để đóng thẻ.', 4500);
@@ -105,6 +102,7 @@ function createGallery(c, state, audio) {
       e.stopImmediatePropagation();
   }, true);
   function render(ts) {
+    if (!photo) return;
     if (!dirty && (!state.isNightTarget && !strength || ts - last < 1000 / 32)) return;
     const dt = last ? min(.08, (ts - last) / 1000) : 0;
     dirty = false;
@@ -115,7 +113,7 @@ function createGallery(c, state, audio) {
     const w = photo.naturalWidth, h = photo.naturalHeight;
     const W = c.canvas.width, H = c.canvas.height;
     const scale = max(W/w,H/h);
-    const x = (W/scale - w)/2, y = (H/scale - h)/2;
+    const x = (W/scale - w)/2, y = scenes[current][2] === bethlehem ? 0 : (H/scale - h)/2;
     c.save();
     c.setTransform(scale,0,0,scale,x*scale,y*scale);
     c.imageSmoothingEnabled = true;
@@ -172,6 +170,71 @@ function createGallery(c, state, audio) {
       const y = (v + t*(.024+.06*d)*velocity) % 1 * (h+2*r)-r;
       dot(x,y,r*(.16+d*d*.84),'rgba(241,250,255,'+(.3+.5*p)+')');
     }
+  }
+
+  function bethlehem(w,h) {
+    const rise = x => { x = min(1,max(0,x)); return x*x*(3-2*x); };
+    const light = rise((t-.55)/1.95), warmth = rise((t-1.95)/1.36);
+    const breath = .86 + .14*sin(t*1.65);
+    c.save();
+    c.scale(w/2048,h/1152);
+    c.globalCompositeOperation = 'screen';
+    // Apex and manger in the source painting.
+    const sx=1103, sy=71, mx=1196, my=590;
+    c.save();
+    c.translate(sx,sy);
+    c.rotate(-Math.atan2(mx-sx,my-sy));
+    const length=Math.hypot(mx-sx,my-sy);
+    if (light>0) {
+      const reach = (length+126)*light;
+      const beam=c.createLinearGradient(0,0,0,reach);
+      beam.addColorStop(0,'#f5faff');
+      beam.addColorStop(.44,'#ffe8ac');
+      beam.addColorStop(.78,'#ffd887');
+      beam.addColorStop(1,'#ffb85700');
+      c.fillStyle=beam;
+      const alpha=c.globalAlpha;
+      for(let i=-36;i<=36;i++){
+        const dx=light*(i*4.1+6*sin(t*.57+i*.7));
+        c.globalAlpha=alpha*breath*light*(.009+.014*pulse(i*3.41+t*.87))*pow(1-Math.abs(i)/37,1.5);
+        c.beginPath(); c.moveTo(0,0);
+        c.lineTo(dx-42*light,reach);c.lineTo(dx+42*light,reach);c.fill();
+      }
+    }
+    c.restore();
+    glow(mx,my,218,.35*warmth*breath,'255,173,62');
+    glow(mx,607,97,.23*warmth,'255,218,137');
+    glow(1173,396,84,.28+.08*sin(5*t)+.04*sin(11*t));
+    for(let i=0;i<98;i++){
+      const [u,v,d,p]=flakes[i], k=(v+t*(.055+.045*p))%1;
+      const a=rise((light-k)*6)*sin(PI*k)*pulse(i+t*(1.4+d*2));
+      if (a<.03) continue;
+      const x=sx+(mx-sx)*k+(u-.5)*(34+214*k)+6*sin(i+t), y=sy+(my-sy)*k;
+      dot(x,y,.6+d*1.6,'rgba(255,238,179,'+a+')');
+      if (i%6===0) star(x,y,5+d*4,a);
+    }
+    for(const [i,[x,y,r]] of [[734,83,7],[854,116,10],[936,49,6],[986,95,9],[1027,41,6],
+      [1176,36,8],[1219,86,10],[1326,63,7],[1456,140,8],[1555,54,6],[1813,164,8],
+      [1083,617,8],[1147,549,5],[1254,547,6],[1300,628,9],[1172,664,5]].entries()){
+      const a=pulse(2.9*i+t*(1.35+.23*(i%5)));
+      star(x,y,r*(.6+.6*a),(.18+.82*a*a)*(i<11 ? 1 : warmth),.13*sin(t+i));
+    }
+    glow(1675,71,54,.22*pulse(2*t),'192,216,255');
+    c.translate(sx,sy);
+    const size=(.94+.06*sin(t*2.1)+.22*Math.exp(-((t-1.12)**2)*6))*rise(t/.84);
+    c.scale(size,size);
+    glow(0,0,155,.39*breath,'188,216,255');
+    glow(0,0,73,.81,'241,244,255');
+    glow(0,0,26,1,'255,255,255');
+    for(let i=0;i<8;i++){
+      const r=[65,43,91,42,110,42,90,43][i];
+      const ray=c.createLinearGradient(0,0,0,-r);
+      ray.addColorStop(0,'white');ray.addColorStop(.4,'#f3faffea');ray.addColorStop(1,'#ceeaff00');
+      c.fillStyle=ray;
+      c.beginPath();c.moveTo(-5,0);c.quadraticCurveTo(-1,-11,0,-r);
+      c.quadraticCurveTo(1,-11,5,0);c.fill();c.rotate(PI/4);
+    }
+    dot(0,0,6,'white');c.restore();
   }
 
   function snowman(w,h) {
@@ -289,12 +352,9 @@ function createGallery(c, state, audio) {
     get active(){ return Boolean(photo); },
     get closed(){ return closed; },
     toggle(enabled) {
-      if (!photo) {
-        if (requested === current) requested = Number(enabled);
-        current = Number(enabled);
-        updateCounter();
-      }
       if (enabled) t = 0;
+      else strength = 0;
+      state.treeDirty = true;
       dirty = true;
       if (window.ipc) window.ipc.postMessage(enabled ? 'night:1' : 'night:0');
       queueMicrotask(fireVolume);

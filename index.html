@@ -197,7 +197,9 @@
         offsetY: 0
       };
 
+      let treeDirty = true;
       function resizeCanvas() {
+        treeDirty = true;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const w = window.innerWidth;
         const h = window.innerHeight;
@@ -266,8 +268,9 @@
       // =========================================================================
       const state = {
         isNightTarget: false,
-        nightFactor: 0,       // 0 = daytime (OFF), 1 = night (ON)
-        transitionDuration: 1.8, // seconds
+        treeDirty: true,
+        nightFactor: 0,       // 0 = daytime, 1 = night
+        transitionDuration: 1.8,
         fireIntensity: 0,
         masterVolume: 0.75,
         time: 0
@@ -287,6 +290,9 @@
           audioEngine.start();
         } else {
           audioEngine.stop();
+          state.time = 0;
+          fireParticles.length = emberParticles.length = 0;
+          state.fireIntensity = 0;
         }
       }
 
@@ -554,7 +560,7 @@
           const now = this.ctx.currentTime;
           this.masterGain.gain.cancelScheduledValues(now);
           this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
-          this.masterGain.gain.linearRampToValueAtTime(0.0001, now + 1.1);
+          this.masterGain.gain.linearRampToValueAtTime(0, now + 0.05);
         }
 
         setVolume(vol) {
@@ -997,6 +1003,7 @@
             const result = builder.next();
             if (result.done) {
               Object.assign(layers, result.value);
+              treeDirty = true;
               return;
             }
           } while (performance.now() < deadline);
@@ -1357,8 +1364,8 @@
       }));
 
       function updateParticles(dt) {
-        // Fire intensity ramps smoothly with nightFactor
-        const targetFire = state.isNightTarget ? clamp((state.nightFactor - 0.15) / 0.7, 0, 1) : state.nightFactor;
+        // Ramp up the fire after ON in either tree scene
+        const targetFire = state.isNightTarget ? clamp((performance.now() - state.lightStartMs) / 1300, 0, 1) : 0;
         state.fireIntensity = lerp(state.fireIntensity, targetFire, clamp(dt * 4, 0, 1));
 
         if (state.fireIntensity > 0.02) {
@@ -2244,20 +2251,23 @@
           requestAnimationFrame(frame);
           return;
         }
-        const dt = Math.min((ts - lastTs) / 1000, 0.05);
+        const playing = state.isNightTarget;
+        const elapsed = Math.max(0, (ts - lastTs) / 1000);
+        const dt = Math.min(elapsed, .05);
         lastTs = ts;
-        state.time += dt;
-
-        // Smooth day <-> night transition (~1.8s)
-        const dir = state.isNightTarget ? 1 : -1;
-        state.nightFactor = clamp(
-          state.nightFactor + (dir * dt) / state.transitionDuration,
-          0,
-          1
-        );
+        if (!playing && state.nightFactor === 0 && !treeDirty && !state.treeDirty) {
+          requestAnimationFrame(frame);
+          return;
+        }
+        treeDirty = state.treeDirty = false;
+        if (playing) {
+          state.time += dt;
+          updateParticles(dt);
+        }
+        // Keep drawing until the sky has returned to full daylight after OFF.
+        const step = elapsed / state.transitionDuration;
+        state.nightFactor = clamp(state.nightFactor + (playing ? step : -step), 0, 1);
         const nf = smoothstep(state.nightFactor);
-
-        updateParticles(dt);
 
         // Clear & apply responsive 1920x1080 transform
         ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
@@ -2276,7 +2286,7 @@
         drawTreeTopStar(nf);
         drawGifts(nf, state.fireIntensity);
         drawFirewoodAndCampfire(nf, state.fireIntensity);
-        drawSnowfall(nf);
+        if (playing) drawSnowfall(clamp((ts - state.lightStartMs) / 1200, 0, 1));
 
         requestAnimationFrame(frame);
       }

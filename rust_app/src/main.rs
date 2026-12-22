@@ -48,15 +48,19 @@ const PHOTOS: &[&[u8]] = &[
     include_bytes!("../../gallery/beautiful-snowman-winter-landscape.jpg"),
     include_bytes!("../../gallery/christmas-celebration-with-decorated-tree.jpg"),
     include_bytes!("../../gallery/gift-boxes-still-life.jpg"),
+    include_bytes!("../../gallery/bethlehem.webp"),
 ];
 
 // WebView2 limits NavigateToString to 2 MiB. Send a single requested
 // asset at a time, without unpacking the pictures onto the desktop.
 fn deliver_photo(id: usize) {
     if id == 0 || id > PHOTOS.len() { return; }
-    let bytes = PHOTOS[id - 1];
+    eval_js(&format!("window.receiveScene({id},'{}')", photo_url(PHOTOS[id - 1])));
+}
+
+fn photo_url(bytes: &[u8]) -> String {
     let mime = if bytes.starts_with(b"RIFF") { "webp" } else { "jpeg" };
-    let mut js = format!("window.receiveScene({id},'data:image/{mime};base64,");
+    let mut js = format!("data:image/{mime};base64,");
     const ALPHABET: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     js.reserve(bytes.len().div_ceil(3) * 4 + 3);
     for block in bytes.chunks(3) {
@@ -69,8 +73,7 @@ fn deliver_photo(id: usize) {
             });
         }
     }
-    js.push_str("')");
-    eval_js(&js);
+    js
 }
 const WEBVIEW2_LOADER_DLL: &[u8] = include_bytes!("../WebView2Loader.dll");
 
@@ -426,9 +429,9 @@ fn show_tray_menu(hwnd: HWND) {
         let vol_menu = CreatePopupMenu();
 
         let toggle_txt = if is_night {
-            wide("Tắt cảnh đêm (OFF)")
+            wide("Tắt hiệu ứng và nhạc (OFF)")
         } else {
-            wide("Bật cảnh đêm Giáng sinh (ON)")
+            wide("Bật hiệu ứng và nhạc (ON)")
         };
         AppendMenuW(menu, MF_STRING, CMD_TOGGLE_NIGHT, toggle_txt.as_ptr());
 
